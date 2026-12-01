@@ -6,3 +6,4 @@ i want you to prepare a sop considering im an iac plateforem technical team and 
 it should cover thing like at so and so time when inspection happens we will raise snow ticket with observations to sec team and so onthink of all
 enterprise level thing this sop should cover and mainly focusoing on security 
 try to make flowcharts and diagrams as much as possible in sop and should look like very professional
+Alspu can refer the attached flow and add more boxes like snow change and all
