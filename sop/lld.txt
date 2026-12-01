@@ -1,0 +1,447 @@
+AWS Image Builder - Bakery
+
+All code for these resources can be found at: AWS-Landing-Zone/cloudformation/production/shared_services/image-builder at main · plat-eng/AWS-Landing-Zone
+
+Overview
+
+The image estate is delivered as a three-tier chain of EC2 Image Builder pipelines, each tier consuming the validated output of the tier below it via SSM Parameter Store. Every tier is deployed as an independent CloudFormation stack so that tiers can be versioned, scheduled and permissioned separately.
+
+Subscribed CIS L1 hardened image (AWS Marketplace / Image Builder catalogue)
+
+│
+
+▼
+
+Tier 1 Base image Tesco-IMS-BaseImage-<OS> shared services account
+
+│ OS updates + Inspector scan
+
+▼
+
+Tier 2 Golden image Tesco-IMS-GoldenImage-<OS> shared services account
+
+OS updates + global agents (Qualys)
+
+Each tier publishes its resulting AMI ID to a well-known SSM Parameter Store path and exports that path as a CloudFormation export. The next tier resolves its ParentImage as ssm:<path>, so no AMI IDs are ever hard-coded and a rebuild of a lower tier automatically becomes available to the tier above.
+
+Stack directory Template Tier Purpose
+
+baseline-rhel8 baseline-rhel8.yaml Base RHEL 8 base image pipeline
+
+baseline-rhel9 baseline-rhel9.yaml Base RHEL 9 base image pipeline
+
+baseline-
+
+win2016 baseline-win2016.yaml Base Windows Server 2016 base image pipeline
+
+baseline-
+
+win2019 baseline-win2019.yaml Base Windows Server 2019 base image pipeline
+
+baseline-
+
+win2022 baseline-win2022.yaml Base Windows Server 2022 base image pipeline
+
+golden-rhel8 golden-rhel8.yaml Golden RHEL 8 golden image pipeline
+
+golden-rhel9 golden-rhel9.yaml Golden RHEL 9 golden image pipeline
+
+golden-
+
+win2016 golden-win2016.yaml Golden Windows Server 2016 golden image pipeline
+
+golden-
+
+win2019 golden-win2019.yaml Golden Windows Server 2019 golden image pipeline
+
+golden-
+
+win2022 golden-win2022.yaml Golden Windows Server 2022 golden image pipeline
+
+qualys-
+
+components qualys-components.yaml Shared Reusable Qualys Cloud Agent AWSTOE components (Linux, Windows)
+
+General
+
+· Supported OS versions: RHEL 8, RHEL 9, Windows Server 2016, 2019, 2022.
+
+· All base and golden pipelines are configured with ImageScanningConfiguration.ImageScanningEnabled, which registers built images with Amazon Inspector v2 for continuous vulnerability scanning.
+
+· Scanning can be suppressed per stack with the InspectorEnabled parameter (true | false). This exists for sandbox use only and must remain true in production.
+
+· Parent images are pinned to x.x.x semantic versions, so each build resolves the latest available revision of the parent image rather than a fixed one.
+
+· Region-local distribution only: Distributions contains a single entry for !Ref AWS::Region. There is no cross-region copy.
+
+· Resource naming is driven entirely by stack parameters (ResourcePrefix, OSName and their lowercase counterparts), most of which are constrained by AllowedValues to a single permitted value so that naming cannot drift at deploy time.
+
+Resources
+
+Service Resources
+
+KMS Customer managed key + alias (EBS/AMI encryption); base RHEL 9 additionally provisions a separate CloudWatch Logs key + alias
+
+CloudWatch
+
+Logs Two or three log groups, 90 day retention, Retain on stack delete and replace
+
+IAM Image Builder EC2 role + instance profile
+
+EC2 Security group (egress only)
+
+Image Builder Infrastructure configuration, image recipe, distribution configuration, image pipeline, and component
+
+Common infrastructure configuration
+
+Property Value
+
+Instance types t3.medium
+
+Subnet SubnetId parameter
+
+Security groups Stack-local SG, egress only
+
+Instance metadata IMDSv2 enforced (HttpTokens: required), hop limit 1
+
+Terminate on failure True
+
+Common IAM role
+
+· Trust: ec2.amazonaws.com via sts:AssumeRole.
+
+· Managed policies: EC2InstanceProfileForImageBuilder, AmazonSSMManagedInstanceCore.
+
+· Inline policy granting KMS data-key operations (Encrypt, Decrypt, ReEncrypt*, GenerateDataKey*, DescribeKey, CreateGrant) scoped to the stack’s own CMK ARN.
+
+· Golden adds two further inline policies: s3:GetObject on ims-prod-s3-euw1-gibinaries/linux/* and secretsmanager:GetSecretValue on sm-prd-gi-qualys-*, required by the Qualys component.
+
+Common egress rules
+
+Port Applies to Reason
+
+443/tcp to 0.0.0.0/0 All stacks SSM, Inspector, package repositories
+
+80/tcp to 0.0.0.0/0 Windows base stacks only Windows Update CRL and catalogue checks
+
+Logging
+
+Log group Pattern
+
+Pipeline /aws/imagebuilder/pipeline/<prefix>-<os>-Pipeline
+
+Image /aws/imagebuilder/<prefix-lower>-<os-lower> (base only)
+
+Image Builder /aws/imagebuilder/<Prefix>-<OS>
+
+All log groups use 90 day retention with DeletionPolicy: Retain and UpdateReplacePolicy: Retain.
+
+Base images
+
+Base images extend the subscribed CIS hardened images. The purpose of these recipes and pipelines is to run OS updates and scan for vulnerabilities, giving a baseline AMI before any libraries or applications are applied.
+
+Stack BaseImageName Fallback AllowedValue
+
+baseline-
+
+rhel8 cis-hardened-image-level-1-on-red-hat-enterprise-linux-8-574b/x.x.x red-hat-enterprise-linux-8-x86/x.x.x
+
+baseline-
+
+rhel9 cis-hardened-image-level-1-on-red-hat-enterprise-linux-9-6685/x.x.x red-hat-enterprise-linux-9-x86/x.x.x
+
+baseline-
+
+win2016 cis-hardened-image-level-1-on-microsoft-windows-server-2016-c8ab/x.x.x windows-server-2016-english-full-base-x86/x.x.x
+
+baseline-
+
+win2019 cis-hardened-image-level-1-on-microsoft-windows-server-2019-6f4e/x.x.x windows-server-2019-english-full-base-x86/x.x.x
+
+baseline-
+
+win2022 cis-hardened-image-level-1-on-microsoft-windows-server-2022-03e5/x.x.x windows-server-2022-english-full-base-x86/x.x.x
+
+The parent image is resolved as arn:<partition>:imagebuilder:<region>:aws:image/<BaseImageName>.
+
+Parameters
+
+Parameter Type Allowed values Notes
+
+OSName String per stack Constrained to one value; drives naming
+
+OSNameLower String per stack Lowercase counterpart
+
+ResourcePrefix String Tesco-IMS-BaseImage Constrained
+
+ResourcePrefixLower String tesco-ims-baseimage Constrained
+
+BaseImageName String see table above CIS L1 image or plain vendor image
+
+NamespacePrefix String /imagebuilder SSM namespace root
+
+ParameterPrefix String /baseline-image Appended to namespace
+
+VpcId AWS::EC2::VPC::Id n/a Required at deploy
+
+SubnetId AWS::EC2::Subnet::Id n/a Required at deploy
+
+EBSVolumeSize Number n/a Must be >= parent root volume size
+
+InspectorEnabled String true/false n/a
+
+The params.json file supplies VpcId, SubnetId and EBSVolumeSize only: 15 GB for RHEL, 30 GB for Windows.
+
+Recipe
+
+Property Value
+
+Recipe version 1.x.x
+
+Working
+
+directory /var/tmp (Linux), C:\Windows\Temp (Windows)
+
+Root device /dev/sda1, gp3, encrypted with the stack CMK, DeleteOnTermination: true
+
+Components aws:component/update-linux/x.x.x or aws:component/update-windows/x.x.x
+
+Distribution and pipeline
+
+· AMI name: <Prefix>-<OS>-{{imagebuilder:buildDate}}.
+
+· SSM parameter written on success: /imagebuilder/baseline-image/<os-lower>, data type aws:ec2:image.
+
+· No KmsKeyId and no LaunchPermissionConfiguration on the base distribution configuration: base AMIs remain private to the shared services account and their snapshots are encrypted with the account default EBS key on copy.
+
+· Schedule: cron(0 2 ? * MON *) with EXPRESSION_MATCH_AND_DEPENDENCY_UPDATES_AVAILABLE, so 02:00 UTC Monday, only when the parent CIS image or a component has changed.
+
+Outputs and exports
+
+Output Export name
+
+BaselineEBSKMSKeyArn <Prefix>-<OS>-EBSKMSKeyArn
+
+BaselinePipelineArn <Prefix>-<OS>-BaselinePipelineArn
+
+BaselineAMIParameterPath <Prefix>-<OS>-BaselineAMIParameterPath
+
+BaselineRecipeArn <Prefix>-<OS>-BaselineRecipeArn
+
+Golden images
+
+Golden images extend the base images to apply globally required libraries or applications. Despite the base image running OS updates, the golden recipes and pipelines also run updates to make sure they are as up to date as possible.
+
+Differences from base
+
+Aspect Base Golden
+
+Parent image CIS catalogue image ARN ssm: reference resolved from the imported base parameter path
+
+CMK sharing Account-local Shared across the AWS Organisation via aws:PrincipalOrgID
+
+AMI encryption Account default on distribution Explicit KmsKeyId set to the golden CMK
+
+Launch permissions None OrganizationArns for the whole Organisation
+
+Schedule for
+
+Windows Server
+
+Image Third Tuesday of Every Month 01:00 UTC Third Tuesday of Every Month 23:00 UTC
+
+Schedule for RHEL
+
+Server Image Second Tuesday of Every Month 01:00 UTC Second Tuesday of Every Month 23:00 UTC
+
+Extra IAM None S3 read for Qualys binaries, Secrets Manager read for Qualys activation credentials
+
+Additional parameters
+
+Parameter Type Pattern Purpose
+
+ManagementAccountId String ^[0-9]{12}$ Builds the Organisation ARN for AMI launch permissions
+
+OrgId String ^o-[a-z0-9]{10,32}$ Scopes the CMK key policy and the Organisation ARN
+
+ParameterPrefix allowed value set to /golden-image; ResourcePrefix to Tesco-IMS-GoldenImage.
+
+Additional components
+
+· aws-cli-version-2-linux or aws-cli-version-2-windows
+
+· amazon-cloudwatch-agent-linux or amazon-cloudwatch-agent-window
+
+· datadog-agent-for-linux-prod-wwo2b4p7dgrkk or datadog-agent-for-windows-prod-dzvci5uvtdf6i
+
+· Qualys custom component
+
+RHEL8 also has python-3-linux as a dependency for the Datadog component.
+
+CMK policy
+
+Two statements: full access for the account root, and a conditional grant to any principal where aws:PrincipalOrgID equals OrgId and aws:ViaAWSService is true. The ViaAWSService condition means member accounts cannot use the key directly, only indirectly through an AWS service such as EC2 at instance launch.
+
+Parent image resolution
+
+ParentImage: !Sub
+
+- "ssm:${Path}"
+
+- Path: !ImportValue "Tesco-IMS-BaseImage-RHEL9-BaselineAMIParameterPath"
+
+Outputs and exports
+
+Output Export name
+
+GoldenPipelineArn Tesco-IMS-GoldenImage-RHEL9-GoldenPipelineArn
+
+GoldenAMIParameterPath Tesco-IMS-GoldenImage-RHEL9-GoldenAMIParameterPath
+
+GoldenRecipeArn Tesco-IMS-GoldenImage-RHEL9-GoldenRecipeArn
+
+GoldenCMKArn Tesco-IMS-GoldenImage-RHEL9-GoldenCMKArn
+
+Custom components
+
+Where possible, AWS managed or official third party components can and will be used to reduce maintenance overhead, but in some cases there may be a need to create custom components for specific use cases.
+
+One category exist:
+
+· Shared agent components deployed once per account by qualys-components.yaml and imported by any pipeline that needs them.
+
+Qualys Cloud Agent components
+
+Deployed by qualys-components.yaml. Platform-specific, version 1.1.0, reusable across base, golden pipelines. All configuration is passed as AWSTOE input parameters at recipe level; no stack-specific values are baked in.
+
+Linux - qualys-cloud-agent-linux
+
+AWSTOE parameter Default
+
+Source s3://ims-prod-s3-euw1-gibinaries/linux/QualysCloudAgent.rpm
+
+SecretId sm-prd-gi-qualys
+
+Constants: destination /var/QualysCloudAgent.rpm, package and service name qualys-cloud-agent, activation script qualys-cloud-agent.sh.
+
+Build phase: S3Download (3 attempts) then a single ExecuteBash step that installs the RPM, reads activation_id and customer_id from Secrets Manager at build time, runs the activation script, unsets the credential variables, deletes the downloaded RPM, then enables and starts the service. Tracing is disabled (set +x) and activation output is sent to /dev/null so credentials never reach the build log.
+
+Validate phase: asserts the RPM is installed, the service is active, and that either /etc/qualys/cloud-agent/qagent-info.db or /var/log/qualys/qualys-cloud-agent.log is non-empty.
+
+Windows - qualys-cloud-agent-windows
+
+AWSTOE parameter Default
+
+Source s3://ims-prod-s3-euw1-gibinaries/windows/QualysCloudAgent.exe
+
+SecretId sm-prd-gi-qualys
+
+WebServiceUri https://qagpublic.qg1.apps.qualys.co.uk/CloudAgent/ (UK pod)
+
+Constants: destination C:\Windows\Temp\QualysCloudAgent.exe, service name QualysAgent, enrolment markers under C:\ProgramData\Qualys\QualysAgent\.
+
+Build phase: S3Download then ExecutePowerShell with $ErrorActionPreference = 'Stop' and Set-PSDebug -Trace 0. Credentials are read from Secrets Manager, normalised into brace-wrapped GUID form if needed, passed to the installer via Start-Process -Wait -NoNewWindow, then removed from memory. The installer is deleted and the service set to Automatic and started.
+
+Validate phase: throws if the service is not running or if neither enrolment marker exists.
+
+Exports
+
+Export Value
+
+QualysAgentComponent-Linux-Arn Component ARN
+
+QualysAgentComponent-Linux-Name Component name
+
+QualysAgentComponent-Windows-Arn Component ARN
+
+QualysAgentComponent-Windows-Name Component name
+
+SSM Parameter Store layout
+
+Tier Path Written by Read by
+
+Base /imagebuilder/baseline-image/<os-lower> Base distribution configuration Golden recipe ParentImage
+
+Golden /imagebuilder/golden-image/<os-lower> Golden distribution configuration Application AMIs (Image Builder or Packer)
+
+All parameters use data type aws:ec2:image, which validates that the value is a real AMI ID in the account and region.
+
+The /imagebuilder namespace prefix exists to avoid collisions with other parameters in the account and to make the relevant parameters discoverable.
+
+Deployment order and dependencies
+
+Cross-stack references are CloudFormation Fn::ImportValue, so stacks must be deployed in dependency order and cannot be deleted while a consumer exists.
+
+1. qualys-components (no dependencies)
+
+2. baseline-<os> (no dependencies)
+
+3. golden-<os> (imports qualys-components + baseline-<os>)
+
+4. lifecycle (references recipe names, not exports)
+
+Consumer Import Producer
+
+golden-
+
+rhel9 Tesco-IMS-BaseImage-RHEL9-BaselineAMIParameterPath baseline-rhel9
+
+golden-
+
+rhel9 QualysAgentComponent-Linux-Arn qualys-components
+
+This is the same for all similar images, the above can substitute the relevant OS where needed.
+
+Build cadence
+
+Tier Schedule Start condition
+
+Base Windows cron(0 1 ? * 3#3 *) EXPRESSION_MATCH_ONLY
+
+Golden Windows cron(0 23 ? * 3#3 *) EXPRESSION_MATCH_ONLY
+
+Base RHEL cron(0 1 ? * 3#2 *) EXPRESSION_MATCH_ONLY
+
+Golden RHEL cron(0 23 ? * 3#2 *) EXPRESSION_MATCH_ONLY
+
+The one-day stagger gives each tier a window to complete before its consumer evaluates. The dependency-update start condition means a tier only rebuilds when its parent image or a component has actually changed, so an unchanged chain produces no builds and no AMI churn.
+
+Security controls
+
+Control Implementation
+
+Hardened
+
+baseline CIS Level 1 hardened parent images from the Image Builder catalogue
+
+Vulnerability
+
+scanning Amazon Inspector v2 via ImageScanningConfiguration, toggleable per stack
+
+Vulnerability
+
+agent Qualys Cloud Agent installed and activated at golden tier
+
+Encryption at
+
+rest Customer managed KMS keys with annual rotation on all root volumes and distributed AMIs
+
+Key blast radius Base keys account-local; golden keys Organisation-scoped and only usable via an AWS service; app keys scoped to a named account list
+
+Credential
+
+handling Qualys activation credentials read from Secrets Manager at build time, never written to the image or the build log
+
+Instance
+
+metadata IMDSv2 required, hop limit 1
+
+Network
+
+exposure Egress-only security groups, no ingress; build instances terminate on failure
+
+Least privilege Role permissions scoped to each stack’s own CMK ARN, one S3
+
+Least privilege Role permissions scoped to each stack’s own CMK ARN, one S3 prefix and one secret name pattern
+
+Log retention 90 days, log groups retained on stack delete
