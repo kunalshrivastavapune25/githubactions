@@ -1,0 +1,41 @@
+# One step to add to new-pipeline (your drift-check workflow), once. Nothing else in it changes.
+#
+# Where: in the Change set job (the job that runs "aws cloudformation create-change-set"), right after that job's
+# AWS sign-in steps, before any step that reads the template or params.json. Each stage of new-pipeline is its own
+# job with its own copy of the repository, so it must be in this job. Paste it at the indentation of the steps
+# around it.
+#
+# What it does, on every run:
+#   - stops the run when the folder path names a Region (for example .../us-east-1/...) and the run is in
+#     another Region, before any change set exists;
+#   - runs the folder's prepare.sh when there is one (ops-monitor: zip the Lambda code, upload it, set
+#     CodeS3Key in params.json). Folders without prepare.sh are not changed: the step only prints a line.
+#
+# It reads the folder from the folderPath input, under cloudformation/. If your workflow names that input
+# differently, change inputs.folderPath below. The Region is the one the sign-in step set (AWS_REGION).
+
+      - name: Prepare the stack folder (prepare.sh, when the folder has one)
+        env:
+          FOLDER: cloudformation/${{ inputs.folderPath }}
+        run: |
+          set -euo pipefail
+          FOLDER=${FOLDER%/}
+          case "/$FOLDER/" in
+            */../*) echo "::error::The folder path must not contain '..': $FOLDER"; exit 1 ;;
+          esac
+          if [ ! -d "$FOLDER" ]; then
+            echo "::error::No folder $FOLDER in this commit."
+            exit 1
+          fi
+          run_region=${AWS_REGION:-${AWS_DEFAULT_REGION:-}}
+          folder_region=$(tr '/' '\n' <<< "$FOLDER" | grep -E '^[a-z]{2}(-[a-z]+)+-[0-9]$' | tail -n 1 || true)
+          if [ -n "$folder_region" ] && [ -n "$run_region" ] && [ "$folder_region" != "$run_region" ]; then
+            echo "::error::$FOLDER is for $folder_region, but this run is in $run_region. Run it again with Region $folder_region."
+            exit 1
+          fi
+          if [ -f "$FOLDER/prepare.sh" ]; then
+            echo "Running $FOLDER/prepare.sh"
+            bash "$FOLDER/prepare.sh"
+          else
+            echo "No prepare.sh in $FOLDER: nothing to build."
+          fi
