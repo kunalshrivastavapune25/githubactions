@@ -1,0 +1,370 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  ops-monitor Lambda: daily checks across every account, one email report. Deploy this template ONCE, as a
+  normal stack named ops-monitor (CloudFormation > Stacks > Create stack), in the central account
+  (security_infra, the Firewall Manager administrator), us-east-1. NEVER deploy it as a StackSet: only
+  the reader role goes to every account (ops-monitor-reader-stackset-template.yaml).
+
+Metadata:
+  AWS::CloudFormation::Interface:   # the order and groups of the parameters in the console
+    ParameterGroups:
+      - Label: {default: "Lambda code (the zip in S3)"}
+        Parameters: [CodeS3Bucket, CodeS3Key]
+      - Label: {default: "Rollout switches: change these step by step"}
+        Parameters: [NotifyEmail, ScheduleState]
+      - Label: {default: "What to check"}
+        Parameters: [EnabledChecks, Regions, AccountIds, ExcludeAccountIds, IncludeManagementAccount]
+      - Label: {default: "Report"}
+        Parameters: [StateBucket, StatePrefix, ReportAlways, ReportName, ReportUtcOffset, AutoSubscribe, EmailSender]
+      - Label: {default: "Schedules (used only when ScheduleState is ENABLED)"}
+        Parameters: [ScheduleExpression, ScheduleTimezone, ExtraScheduleExpression, ExtraScheduleChecks]
+      - Label: {default: "Sign-in and tuning"}
+        Parameters: [ReaderRoleName, LambdaRoleName, HubRoleArn, MaxWorkers, MemorySize]
+
+Parameters:
+  CodeS3Bucket:
+    Type: String
+    Description: S3 bucket in this account and Region that holds the Lambda code zip.
+    AllowedPattern: "^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$"
+    ConstraintDescription: >-
+      enter only the bucket name, for example ops-monitor-111111111111 (lowercase, no s3://, no folder).
+      The bucket must be in this account and Region.
+  CodeS3Key:
+    Type: String
+    Description: >-
+      Key of the zip, for example ops-monitor/ops-monitor-lambda-v2.zip. opsmon.py, settings.json and checks/
+      must be at the top of the zip. To change the code, upload a zip under a new key and update this value.
+      From Git, prepare.py (next to this template) uploads the zip and sets this value for each run.
+    AllowedPattern: "^\\S+\\.zip$"
+    ConstraintDescription: >-
+      enter the zip's key inside the bucket, for example ops-monitor/ops-monitor-lambda-v2.zip
+      (no bucket name, no s3://). From Git, prepare.py sets it: if your pipeline shows this message, the
+      prepare step is missing from the workflow.
+  NotifyEmail:
+    Type: String
+    Default: ""
+    Description: >-
+      Who gets the report: one or more email addresses, separated by commas. The next run subscribes each new
+      address (SNS sends it a confirmation email) and unsubscribes confirmed addresses that you removed.
+      Empty = no email (use this while you test; emptying it later pauses the emails and keeps the
+      subscriptions).
+    AllowedPattern: "^$|^[^@\\s,]+@[^@\\s,]+\\.[^@\\s,]+( *, *[^@\\s,]+@[^@\\s,]+\\.[^@\\s,]+)*$"
+    ConstraintDescription: >-
+      leave it empty, or enter email addresses separated by commas, for example
+      cloud-ops@example.com,lead@example.com.
+  ScheduleState:
+    Type: String
+    AllowedValues: [ENABLED, DISABLED]
+    Default: DISABLED
+    Description: DISABLED = no automatic runs (deploy and test first). ENABLED = the schedules below run the Lambda.
+  ReaderRoleName:
+    Type: String
+    Default: OpsMonitorReader
+    Description: Read-only role the Lambda assumes in every account (hop 2). Created by the ops-monitor-reader StackSet.
+  LambdaRoleName:
+    Type: String
+    Default: ops-monitor-lambda
+    Description: Name of this Lambda's own role (hop 1). The reader roles trust this name.
+  HubRoleArn:
+    Type: String
+    Default: ""
+    Description: Optional. A role to assume first (role chaining). Leave empty for the normal two hops.
+    AllowedPattern: "^$|^arn:aws[a-z-]*:iam::[0-9]{12}:role/.+$"
+  AccountIds:
+    Type: String
+    Default: ""
+    Description: Optional comma-separated account IDs. Empty = every active account in the organization.
+  ExcludeAccountIds:
+    Type: String
+    Default: ""
+    Description: Optional comma-separated account IDs that are never scanned, for example a sandbox account.
+    AllowedPattern: "^$|^[0-9]{12}( *, *[0-9]{12})*$"
+    ConstraintDescription: leave it empty, or enter 12-digit account IDs separated by commas.
+  IncludeManagementAccount:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "false"
+    Description: >-
+      false = skip the organization's management account (the reader StackSet can't reach it). Set true
+      only if you deployed the reader role there yourself.
+  Regions:
+    Type: String
+    Default: ALL
+    Description: ALL (every Region enabled in each account) or a comma-separated list such as us-east-1,eu-west-2.
+  EnabledChecks:
+    Type: String
+    Default: waf-amr,backup-jobs,patch-compliance,ebs-unattached,log-retention
+    Description: Checks in the daily run (IDs from checks/__init__.py).
+  StateBucket:
+    Type: String
+    Default: ""
+    Description: >-
+      Existing S3 bucket (same Region) for the state that lets the report show what is new, and for a copy of
+      every report. Empty = no comparison with the previous run.
+  StatePrefix:
+    Type: String
+    Default: ops-monitor/
+    AllowedPattern: "^[A-Za-z0-9!_.*'()/-]*$"
+  ReportAlways:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "true"
+    Description: true = email every run, also when nothing needs attention.
+  ReportName:
+    Type: String
+    Default: Ops Monitor
+    Description: Shown at the start of the email subject.
+  ReportUtcOffset:
+    Type: String
+    Default: "+05:30"
+    AllowedPattern: "^[+-][0-9]{2}:[0-9]{2}$"
+    Description: Time zone offset for the times in the report.
+  ScheduleExpression:
+    Type: String
+    Default: cron(0 6 * * ? *)
+    Description: When the daily run starts (EventBridge Scheduler expression, in ScheduleTimezone).
+  ScheduleTimezone:
+    Type: String
+    Default: Asia/Kolkata
+  ExtraScheduleExpression:
+    Type: String
+    Default: ""
+    Description: Optional second schedule, for example cron(0 7 ? * MON *) for a weekly scan. Empty = none.
+  ExtraScheduleChecks:
+    Type: String
+    Default: ""
+    Description: Comma-separated checks for the second schedule, for example iam-unused-policies.
+  MaxWorkers:
+    Type: Number
+    Default: 8
+    MinValue: 1
+    MaxValue: 32
+    Description: Accounts scanned in parallel.
+  MemorySize:
+    Type: Number
+    Default: 1024
+    MinValue: 256
+    MaxValue: 10240
+    Description: >-
+      Lambda memory in MB; Lambda also gives more CPU with more memory. A run of about 50 accounts needs about
+      100 MB; 1024 leaves room for growth. The log shows "peak memory" after each account.
+  AutoSubscribe:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "true"
+    Description: true = the Lambda re-creates missing email subscriptions; false = it only reports them.
+  EmailSender:
+    Type: String
+    Default: ""
+    Description: >-
+      Optional. An address verified in Amazon SES in this account and Region. Set = the report goes as an HTML
+      email through SES, from this address, to the NotifyEmail addresses, with the full report attached as a PDF
+      (SNS isn't used for it). Empty = the text email through SNS, which can't carry an attachment: it links to
+      the PDF in S3. While SES is in its sandbox, every NotifyEmail address must be verified in SES too.
+    AllowedPattern: "^$|^[^@\\s,]+@[^@\\s,]+\\.[^@\\s,]+$"
+    ConstraintDescription: leave it empty, or enter one email address verified in Amazon SES.
+
+Conditions:
+  HasHub: !Not [!Equals [!Ref HubRoleArn, ""]]
+  HasState: !Not [!Equals [!Ref StateBucket, ""]]
+  HasExtraSchedule: !Not [!Equals [!Ref ExtraScheduleExpression, ""]]
+  HasSender: !Not [!Equals [!Ref EmailSender, ""]]
+
+Resources:
+  ReportTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: ops-monitor-reports
+      DisplayName: Ops Monitor
+
+  LambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Ref LambdaRoleName
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+      Policies:
+        - PolicyName: ops-monitor
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: SignInToReaderRoles
+                Effect: Allow
+                Action: sts:AssumeRole
+                Resource: !Sub "arn:${AWS::Partition}:iam::*:role/${ReaderRoleName}"
+              - Sid: ListAccounts
+                Effect: Allow
+                Action: [organizations:ListAccounts, organizations:DescribeOrganization]
+                Resource: "*"
+              - Sid: Report   # Unsubscribe: an address removed from NotifyEmail
+                Effect: Allow
+                Action: [sns:Publish, sns:ListSubscriptionsByTopic, sns:Unsubscribe]
+                Resource: !Ref ReportTopic
+              - Sid: KeepEmailSubscribed
+                Effect: Allow
+                Action: [sns:ListSubscriptions, sns:GetSubscriptionAttributes, sns:SetSubscriptionAttributes]
+                Resource: "*"
+              - Sid: SubscribeEmail
+                Effect: Allow
+                Action: sns:Subscribe
+                Resource:
+                  - !Sub "arn:${AWS::Partition}:sns:*:${AWS::AccountId}:*"   # this account's topics (report, waf-amr-alerts)
+                  - !Sub "arn:${AWS::Partition}:sns:us-east-1:*:*"           # AWS Managed Rules topic (AWS-owned)
+              - Sid: WafAmrCentralReads   # waf-amr: Firewall Manager policies, the central expiry alarm and its links,
+                Effect: Allow             # and which rule group versions are still available (not scheduled to expire)
+                Action:
+                  - sns:GetTopicAttributes
+                  - fms:ListPolicies
+                  - fms:GetPolicy
+                  - cloudwatch:DescribeAlarms
+                  - oam:ListSinks
+                  - oam:ListAttachedLinks
+                  - wafv2:ListAvailableManagedRuleGroupVersions
+                Resource: "*"
+        - !If
+          - HasHub
+          - PolicyName: hub-role
+            PolicyDocument:
+              Version: "2012-10-17"
+              Statement:
+                - Effect: Allow
+                  Action: sts:AssumeRole
+                  Resource: !Ref HubRoleArn
+          - !Ref AWS::NoValue
+        - !If
+          - HasSender
+          - PolicyName: ses-email   # the HTML report with its PDF, only from the EmailSender address
+            PolicyDocument:
+              Version: "2012-10-17"
+              Statement:
+                - Effect: Allow
+                  Action:
+                    - ses:SendEmail
+                    - ses:SendRawEmail
+                  Resource: "*"
+                  Condition:
+                    StringEquals:
+                      ses:FromAddress: !Ref EmailSender
+          - !Ref AWS::NoValue
+        - !If
+          - HasState
+          - PolicyName: state
+            PolicyDocument:
+              Version: "2012-10-17"
+              Statement:
+                - Effect: Allow
+                  Action: [s3:GetObject, s3:PutObject]
+                  Resource: !Sub "arn:${AWS::Partition}:s3:::${StateBucket}/${StatePrefix}*"
+                - Effect: Allow
+                  Action: s3:ListBucket   # lets a missing state file show as "not found", not "access denied"
+                  Resource: !Sub "arn:${AWS::Partition}:s3:::${StateBucket}"
+                  Condition:
+                    StringLike:
+                      s3:prefix: !Sub "${StatePrefix}*"
+          - !Ref AWS::NoValue
+
+  FunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/ops-monitor
+      RetentionInDays: 90
+
+  Function:
+    Type: AWS::Lambda::Function
+    DependsOn: FunctionLogGroup
+    Properties:
+      FunctionName: ops-monitor
+      Description: Daily checks across the organization; emails one report
+      Runtime: python3.13
+      Handler: opsmon.handler
+      Role: !GetAtt LambdaRole.Arn
+      Timeout: 900
+      MemorySize: !Ref MemorySize
+      Code:
+        S3Bucket: !Ref CodeS3Bucket
+        S3Key: !Ref CodeS3Key
+      Environment:
+        Variables:
+          REPORT_TOPIC_ARN: !Ref ReportTopic
+          NOTIFY_EMAIL: !Ref NotifyEmail
+          EMAIL_SENDER: !Ref EmailSender
+          AUTO_SUBSCRIBE: !Ref AutoSubscribe
+          READER_ROLE_NAME: !Ref ReaderRoleName
+          HUB_ROLE_ARN: !Ref HubRoleArn
+          ACCOUNT_IDS: !Ref AccountIds
+          EXCLUDE_ACCOUNT_IDS: !Ref ExcludeAccountIds
+          INCLUDE_MANAGEMENT_ACCOUNT: !Ref IncludeManagementAccount
+          REGIONS: !Ref Regions
+          ENABLED_CHECKS: !Ref EnabledChecks
+          STATE_BUCKET: !Ref StateBucket
+          STATE_PREFIX: !Ref StatePrefix
+          REPORT_ALWAYS: !Ref ReportAlways
+          REPORT_NAME: !Ref ReportName
+          REPORT_UTC_OFFSET: !Ref ReportUtcOffset
+          MAX_WORKERS: !Ref MaxWorkers
+
+  SchedulerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: scheduler.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+      Policies:
+        - PolicyName: invoke-ops-monitor
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt Function.Arn
+
+  DailySchedule:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: ops-monitor-daily
+      Description: Daily ops-monitor run
+      ScheduleExpression: !Ref ScheduleExpression
+      ScheduleExpressionTimezone: !Ref ScheduleTimezone
+      FlexibleTimeWindow:
+        Mode: "OFF"
+      State: !Ref ScheduleState
+      Target:
+        Arn: !GetAtt Function.Arn
+        RoleArn: !GetAtt SchedulerRole.Arn
+        Input: '{"source": "daily"}'
+
+  ExtraSchedule:
+    Type: AWS::Scheduler::Schedule
+    Condition: HasExtraSchedule
+    Properties:
+      Name: ops-monitor-extra
+      Description: Extra ops-monitor run for the checks in ExtraScheduleChecks
+      ScheduleExpression: !Ref ExtraScheduleExpression
+      ScheduleExpressionTimezone: !Ref ScheduleTimezone
+      FlexibleTimeWindow:
+        Mode: "OFF"
+      State: !Ref ScheduleState
+      Target:
+        Arn: !GetAtt Function.Arn
+        RoleArn: !GetAtt SchedulerRole.Arn
+        Input: !Sub '{"source": "scheduled", "checks": "${ExtraScheduleChecks}"}'
+
+Outputs:
+  FunctionName:
+    Value: !Ref Function
+  ReportTopicArn:
+    Value: !Ref ReportTopic
+  LambdaRoleArn:
+    Value: !GetAtt LambdaRole.Arn
