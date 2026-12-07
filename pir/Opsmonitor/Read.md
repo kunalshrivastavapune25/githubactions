@@ -1,84 +1,87 @@
+These commands replace steps 1–5 of `0-START-HERE.txt` (the web uploads). Steps 6–7, the pipelines, stay the same. I ran the same Git steps on a copy of your repo's layout. The result was exactly 10 changed files, and `settings.json` changed in only its 2 lines.
 
-From now on, each change will come as three things: the files, where they go in your repo, and the pipeline runs. All the offline tests pass with these files.
+Use **Windows PowerShell**, not Git Bash. Extract the zip first.
 
-**This change: a DaysToExpiry alarm check for each version row**
-
-**Files.** Put them on one branch, raise a PR, then merge. They're all in `cloudformation/production/security-Infra/us-east-1/ops-monitor`:
-
-1. `lambda/checks/waf_amr.py`: upload `waf_amr.py` there (Add file → Upload files). A file with the same name replaces the old one.
-2. `lambda/report.py`: upload `report.py`. I changed only the email footer, which now names this folder instead of `sec-infra/...`.
-3. `lambda/settings.json`: in `"waf-amr"`, change these two lines:
-```diff
--    "alert_regions": ["us-east-1", "eu-west-1"],
-+    "alert_regions": [],
--    "alarm_mode": "central",
-+    "alarm_mode": "member",
+**1. Set the paths and check the zip is where the commands expect**
+```powershell
+$PACK   = "$HOME\Downloads\ops-monitor-change-2026-12-07\ops-monitor-2026-12-07"
+$OPS    = "cloudformation\production\security-Infra\us-east-1\ops-monitor"
+$READER = "cloudformation\Managment\us-east-1\ops-monitor-reader-stackset"
+Test-Path "$PACK\0-START-HERE.txt"
 ```
-4. The reader template is the `*-template.yaml` in the folder that `DIR` points to in `.github/workflows/ops-monitor-reader-stackset.yml`. Under `Sid: WafAmr`, add the last line below, indented like the line above it:
-```yaml
-                          - cloudwatch:DescribeAlarms
-                          - sns:ListSubscriptionsByTopic
+This must print `True`. If it doesn't, change `$PACK` to the folder you extracted to.
+
+**2. Clone and switch to your branch** (skip the clone if you already have the repo)
+
+```powershell
+cd $HOME
+git clone <your repo URL>
+cd <repo folder name>
+git fetch origin
+git branch -r --list "*ops*"
+git checkout feat/ops-monitor
+git pull --ff-only
+git merge --no-edit origin/main
+git status
+```
+- Get `<your repo URL>` from GitHub → Code → HTTPS.
+- `git branch -r` shows your branch's exact name. If it isn't `feat/ops-monitor`, use the real name here and in step 6.
+- `git status` must end with "nothing to commit, working tree clean".
+
+**3. Check the two folders are where the zip expects them**
+```powershell
+git ls-files cloudformation/production/security-Infra/us-east-1/ops-monitor/ops-monitor-template.yaml
+git grep -n "DIR:" -- .github/workflows/ops-monitor-reader-stackset.yml
+```
+- The first command must print that path.
+- The second must show `cloudformation/Managment/us-east-1/ops-monitor-reader-stackset`. If it shows another folder, set `$READER` to that folder, with `\` instead of `/`.
+
+**4. Copy the files over your files**
+```powershell
+robocopy "$PACK\1-UPLOAD-TO-GITHUB\$OPS" "$OPS" /E /NFL /NDL /NJH /NP
+Copy-Item "$PACK\1-UPLOAD-TO-GITHUB\cloudformation\Managment\us-east-1\ops-monitor-reader-stackset\ops-monitor-reader-stackset-template.yaml" "$READER\" -Force
+Copy-Item "$PACK\2-COMPLETE-PROJECT\$OPS\lambda\settings.json" "$OPS\lambda\settings.json" -Force
+git --no-pager diff -- cloudformation/production/security-Infra/us-east-1/ops-monitor/lambda/settings.json
+```
+- **robocopy:** the summary should show Files Copied 8 and FAILED 0. "Extras" are your other files, such as `params.json`, and robocopy leaves them alone.
+- **The diff must show only these 2 lines:**
+  - `"alert_regions": [...]` becomes `"alert_regions": []`
+  - `"alarm_mode": "central"` becomes `"alarm_mode": "member"`
+- **If the diff shows any other line,** that's your own change to `settings.json`. Undo the copy and edit the 2 lines by hand, then save as UTF-8:
+  ```powershell
+  git checkout -- cloudformation/production/security-Infra/us-east-1/ops-monitor/lambda/settings.json
+  notepad "$OPS\lambda\settings.json"
+  ```
+
+**5. Check exactly what changed**
+```powershell
+git status --short
+```
+You should see 10 lines:
+- 9 lines starting with `M`: the reader template, `ops-monitor-template.yaml`, `opsmon.py`, `report.py`, `settings.json` and 4 files in `checks`.
+- 1 line starting with `??`, for `lambda/pdf.py`.
+
+If the reader template shows `??` instead of `M`, your template file has another name. Delete the copied file, and add the line `- sns:ListSubscriptionsByTopic` to your own template by hand.
+
+**6. Commit and push**
+```powershell
+git add cloudformation/production/security-Infra/us-east-1/ops-monitor cloudformation/Managment/us-east-1/ops-monitor-reader-stackset
+git commit -m "ops-monitor: DaysToExpiry alarm per version row (WAF); BAU/FinOps email with the full report as a PDF"
+git push origin feat/ops-monitor
 ```
 
-Commit message: `waf-amr: check each version row's DaysToExpiry alarm and its subscription`
+If Git asks "Please tell me who you are", run these once, then commit again:
+```powershell
+git config --global user.name "Kunal Shrivastava"
+git config --global user.email "<your GitHub email>"
+```
 
-**Pipelines.** Run these after the merge, from your default branch, in this order:
+**Don't:**
+- cut or delete any folder;
+- add `/MIR` to robocopy, because it deletes your other files;
+- copy `params.json` from the zip.
 
-1. **ops-monitor reader StackSet**, action `plan`: look for `+ - sns:ListSubscriptionsByTopic`.
-2. The same workflow with action `deploy`: wait until every account shows SUCCEEDED.
-3. **CloudFormation Stack using S3 as required** with these inputs:
-   - folderPath `production/security-Infra/us-east-1/ops-monitor`
-   - stackName `ops-monitor`
-   - account `Infrastructure-PRD-SecurityInfra`
-   - AWS_REGION `us-east-1`
-   - deploy `no`
-   - removeManualChanges `no`
-
-   The change set should show Modify `Function` (the new code).
-4. The same pipeline with deploy `yes`.
-5. **ops-monitor-run-now** with checks `waf-amr` and email `no`, then open the `report_html` link in the log.
-
-Deploy the reader first. If the Lambda goes first, the report says "… needs sns:ListSubscriptionsByTopic".
-
-Until you create an alarm, its version row shows "No DaysToExpiry alarm for …". The summary line then counts the rows that are covered.
-
-Which folder did you set as `DIR` for the reader? I'll use that exact path in every change from now on.
-
-
-
-The email now has two parts, **BAU** (WAF, backup, patching) and **FinOps** (EBS, log retention). Each list in it shows at most 3 rows, then a line like "… and 5 more in the attached PDF". The PDF has every row, with bookmarks for BAU, FinOps and each check, and it's also saved in S3 next to the text and web-page copies. All the offline tests pass, including 4,000 rows in one run.
-
-**SNS can't attach a file.** Its emails are plain text, so the PDF is attached only when the email goes through Amazon SES, which means setting `EmailSender`. Until you do that, you still get the short email, with a link to the PDF in S3.
-
-**Files**, all under `cloudformation/production/security-Infra/us-east-1/ops-monitor/`:
-- `lambda/`: upload `opsmon.py`, `report.py` and `pdf.py` (new; it builds the PDF without any extra package).
-- `lambda/checks/`: upload `__init__.py`, `ebs_unattached.py` and `log_retention.py`. These mark EBS and log retention as FinOps.
-- The folder itself: `ops-monitor-template.yaml`. Its SES policy now allows `ses:SendRawEmail`; AWS's troubleshooting guide asks for both ses:SendEmail and ses:SendRawEmail on the identity that sends.
-- `params.json`: set `"EmailSender"` to your verified address once the SES step below is done.
-
-Use Add file → Upload files in each folder, then one PR.
-
-**SES, one time** (security_infra, us-east-1): go to SES → Identities → Create identity → Email address, then click the link AWS sends you.
-- SES won't send from a From address or domain it hasn't verified.
-- While the account is in the SES sandbox, each recipient has to be verified as well, so verify every NotifyEmail address the same way, or ask AWS for production access.
-- If tescoinsurance.com enforces DMARC, a single verified address may land in junk. Verifying the whole domain with DKIM avoids that, but it needs DNS records from your mail team.
-- SES limits a raw email, attachments included, to 10 MB, so a PDF over 7 MB is linked instead of attached.
-
-**Pipeline**, after the merge:
-1. **CloudFormation Stack using S3 as required**:
-   - folderPath `production/security-Infra/us-east-1/ops-monitor`
-   - stackName `ops-monitor`
-   - account `Infrastructure-PRD-SecurityInfra`
-   - AWS_REGION `us-east-1`
-   - deploy `no`
-   - removeManualChanges `no`
-
-   The change set should show Modify `Function`, plus Modify `LambdaRole` once EmailSender is set.
-2. Run it again with deploy `yes`.
-3. **ops-monitor-run-now** with checks empty and email `yes`.
-
-You don't need the reader StackSet pipeline this time, because there are no new read permissions.
-
-To move a check to the other part later, add `"category": "FinOps"` (or `"BAU"`) to that check's block in `settings.json`. That needs only the Lambda pipeline run.
-
-`sample-report (test data).pdf` shows what the attachment looks like, using test account IDs.
+**After the push:** open the PR from `feat/ops-monitor` to main and check that "Files changed" shows 10, then merge. After that, run the pipelines as in steps 6–7 of the guide:
+1. Reader StackSet with action `plan`, then `deploy`.
+2. The Lambda pipeline with deploy `no`, then `yes`. Expect only Modify `Function`.
+3. ops-monitor-run-now.
