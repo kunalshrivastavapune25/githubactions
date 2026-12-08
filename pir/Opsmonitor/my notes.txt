@@ -1,0 +1,725 @@
+CHG0035667
+
+account - 762649987860
+
+python3 waf-amr-worklist.py --regions us-east-1 eu-west-1 \
+    --email IMS_AWS_Accounts@tescoinsurance.com --email kunal.shrivastava@tescoinsurance.com \
+    --csv worklist.csv | tee worklist.txt
+
+~ $     python3 waf-amr-worklist.py --regions us-east-1 eu-west-1         --email IMS_AWS_Accounts@tescoinsurance.com --email kunal.shrivastava@tescoinsurance.com         --csv worklist.csv | tee worklist.txt
+WAF managed rule groups in account 762649987860, 2026-12-08 14:47 UTC. Read-only.
+
+=== us-east-1 ===
+Web ACLs: 12 (7 Firewall Manager, 5 local)
+  CreatedByCloudFront-fe82f8d1  [CLOUDFRONT, local]
+      rule   AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+      rule   AWS/AWSManagedRulesCommonRuleSet  Version_1.23  (90 days left)
+      rule   AWS/AWSManagedRulesKnownBadInputsRuleSet  Default  (default version)
+  FMManagedWebACLV2-ims-cloudfront-shield-global-fms-policy-1792571323977  [CLOUDFRONT, Firewall Manager (ims-cloudfront-shield-global-fms-policy)]
+      no managed rule groups
+  FMManagedWebACLV2-ims-tst-api-cf-waf-fms-policy-1781861124849  [CLOUDFRONT, Firewall Manager (ims-tst-api-cf-waf-fms-policy)]
+      first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Version_1.25  (90 days left)
+      first  AWS/AWSManagedRulesCommonRuleSet  Version_1.21  (90 days left)
+      first  AWS/AWSManagedRulesSQLiRuleSet  Version_1.3  (90 days left)
+      first  AWS/AWSManagedRulesLinuxRuleSet  Version_2.6  (90 days left)
+      first  AWS/AWSManagedRulesATPRuleSet  Version_1.0  (pinned; no DaysToExpiry value in the last 3 days)
+      first  AWS/AWSManagedRulesAntiDDoSRuleSet  Default  (default version)
+      first  ims-tst-api-xss-body-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      last   ims-tst-api-cf-waf-custom-rulegroup  (your own rule group: no versions, nothing to do)
+  FMManagedWebACLV2-ims-tst-web-cf-waf-fms-policy-1782730362570  [CLOUDFRONT, local, with Firewall Manager rule groups]
+      first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+      first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+      first  AWS/AWSManagedRulesBotControlRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesAntiDDoSRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesCommonRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesSQLiRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesLinuxRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesAdminProtectionRuleSet  Default  (default version)
+      first  ims-tst-web-AnonymousIP-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-CategoryHttpLibrary-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-SignalNonBrowserUserAgent-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-IdentityRateLimit-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-DocumentUploadBodySize-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-TescoIMSEgressXSS-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-TescoStoresIdentityException-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-cf-waf-custom-rulegroup  (your own rule group: no versions, nothing to do)
+  FMManagedWebACLV2-ims-tst-web-cf-waf-fms-policy-Proofid-1794849720560  [CLOUDFRONT, Firewall Manager (ims-tst-web-cf-waf-fms-policy-Proofid)]
+      first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+      first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+      first  AWS/AWSManagedRulesBotControlRuleSet  Version_1.0  (90 days left)
+      first  AWS/AWSManagedRulesAntiDDoSRuleSet  Version_1.0  (90 days left)
+      first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Version_1.26  (90 days left)
+      first  AWS/AWSManagedRulesCommonRuleSet  Version_1.23  (90 days left)
+      first  AWS/AWSManagedRulesSQLiRuleSet  Version_2.5  (90 days left)
+      first  AWS/AWSManagedRulesLinuxRuleSet  Version_2.6  (90 days left)
+      first  AWS/AWSManagedRulesAdminProtectionRuleSet  Version_1.1  (90 days left)
+      first  ims-tst-web-AnonymousIP-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-CategoryHttpLibrary-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-SignalNonBrowserUserAgent-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-IdentityRateLimit-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-DocumentUploadBodySize-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-TescoIMSEgressXSS-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-TescoStoresIdentityException-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-cf-waf-custom-rulegroup  (your own rule group: no versions, nothing to do)
+  FMManagedWebACLV2-ims-tst-web-cf-waf-fms-policy-Tescoinsurance-1790095143084  [CLOUDFRONT, Firewall Manager (ims-tst-web-cf-waf-fms-policy-Tescoinsurance)]
+      first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+      first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+      first  AWS/AWSManagedRulesBotControlRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesAntiDDoSRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesCommonRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesSQLiRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesLinuxRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesAdminProtectionRuleSet  Default  (default version)
+      first  ims-tst-web-cf-waf-custom-rulegroup-Tescoinsurance  (your own rule group: no versions, nothing to do)
+  FMManagedWebACLV2-ims-tst-web-cf-waf-fms-policy-Tescotravelmoney-1790095090649  [CLOUDFRONT, Firewall Manager (ims-tst-web-cf-waf-fms-policy-Tescotravelmoney)]
+      first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+      first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+      first  AWS/AWSManagedRulesBotControlRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesAntiDDoSRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesCommonRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesSQLiRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesLinuxRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesAdminProtectionRuleSet  Default  (default version)
+      first  ims-tst-web-cf-waf-custom-rulegroup-Travelmoney  (your own rule group: no versions, nothing to do)
+  FMManagedWebACLV2-ims-tst-web-cf-waf-fms-policy-WQB-1794828006680  [CLOUDFRONT, Firewall Manager (ims-tst-web-cf-waf-fms-policy-WQB)]
+      first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+      first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+      first  AWS/AWSManagedRulesBotControlRuleSet  Version_1.0  (90 days left)
+      first  AWS/AWSManagedRulesAntiDDoSRuleSet  Version_1.0  (90 days left)
+      first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Version_1.26  (90 days left)
+      first  AWS/AWSManagedRulesCommonRuleSet  Version_1.23  (90 days left)
+      first  AWS/AWSManagedRulesSQLiRuleSet  Version_2.5  (90 days left)
+      first  AWS/AWSManagedRulesLinuxRuleSet  Version_2.6  (90 days left)
+      first  AWS/AWSManagedRulesAdminProtectionRuleSet  Version_1.1  (90 days left)
+      first  ims-tst-web-AnonymousIP-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-CategoryHttpLibrary-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-SignalNonBrowserUserAgent-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-IdentityRateLimit-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-DocumentUploadBodySize-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-TescoIMSEgressXSS-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-TescoStoresIdentityException-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-cf-waf-custom-rulegroup  (your own rule group: no versions, nothing to do)
+  FMManagedWebACLV2-ims-tst-web-cf-waf-fms-policy-YIA-1794832835760  [CLOUDFRONT, Firewall Manager (ims-tst-web-cf-waf-fms-policy-YIA)]
+      first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+      first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+      first  AWS/AWSManagedRulesBotControlRuleSet  Version_1.0  (90 days left)
+      first  AWS/AWSManagedRulesAntiDDoSRuleSet  Version_1.0  (90 days left)
+      first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Version_1.26  (90 days left)
+      first  AWS/AWSManagedRulesCommonRuleSet  Version_1.23  (90 days left)
+      first  AWS/AWSManagedRulesSQLiRuleSet  Version_2.5  (90 days left)
+      first  AWS/AWSManagedRulesLinuxRuleSet  Version_2.6  (90 days left)
+      first  AWS/AWSManagedRulesAdminProtectionRuleSet  Version_1.1  (90 days left)
+      first  ims-tst-web-AnonymousIP-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-CategoryHttpLibrary-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-SignalNonBrowserUserAgent-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-IdentityRateLimit-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-DocumentUploadBodySize-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-TescoIMSEgressXSS-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-TescoStoresIdentityException-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-tst-web-cf-waf-custom-rulegroup  (your own rule group: no versions, nothing to do)
+  cf-waf-nonprod-api  [CLOUDFRONT, local]
+      rule   AWS/AWSManagedRulesKnownBadInputsRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesCommonRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesSQLiRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesLinuxRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesATPRuleSet  Default  (default version)
+  cf-waf-nonprod-webapp  [CLOUDFRONT, local]
+      rule   AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+      rule   AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+      rule   AWS/AWSManagedRulesBotControlRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesAntiDDoSRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesKnownBadInputsRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesCommonRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesSQLiRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesLinuxRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesAdminProtectionRuleSet  Default  (default version)
+      rule   ims-tst-web-CategoryHttpLibrary-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      rule   ims-tst-web-SignalNonBrowserUserAgent-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      rule   ims-tst-web-DocumentUploadBodySize-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      rule   ims-tst-web-TescoIMSEgressXSS-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  waf-net-tst-proofid-webacl  [CLOUDFRONT, local]
+      rule   AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+      rule   AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+      rule   AWS/AWSManagedRulesBotControlRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesKnownBadInputsRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesCommonRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesSQLiRuleSet  Default  (default version)
+Alarms on DaysToExpiry: 1
+  waf-AWSManagedRulesCommonRuleSet-Version_1.5-DaysToExpiry: watches only AWSManagedRulesAdminProtectionRuleSet Version_1.1; emails kunal.shrivastava@tescoinsurance.com
+TO DO in us-east-1:
+  1. Subscribe IMS_AWS_Accounts@tescoinsurance.com: SNS > Topics > waf-managed-rule-version-expiry > Create subscription > Email, IMS_AWS_Accounts@tescoinsurance.com > Create subscription. Then copy the Confirm subscription link from the AWS Notification email without opening it; SNS > Subscriptions > select it > Confirm subscription > paste the link.
+  2. Create the expiry alarm waf-managed-rule-days-to-expiry: CloudWatch > Alarms > Create alarm > Select metric > Query (or Multi source query) > Editor > paste the query below > Run > Select metric. Period 5 minutes; Static, Lower/Equal, 60; Datapoints to alarm 1 out of 1; missing data: treat as good. Next > In alarm: Select an existing SNS topic, waf-managed-rule-version-expiry > Next > Name waf-managed-rule-days-to-expiry > Next > Create alarm.
+        SELECT MIN("DaysToExpiry") FROM "AWS/WAFV2" GROUP BY "Vendor", "ManagedRuleGroup", "Version" ORDER BY MIN() ASC
+  3. Once waf-managed-rule-days-to-expiry shows OK, delete alarm waf-AWSManagedRulesCommonRuleSet-Version_1.5-DaysToExpiry: it watches only AWSManagedRulesAdminProtectionRuleSet Version_1.1, so a rule group or version pinned later would have no alarm. CloudWatch > Alarms > select it > Actions > Delete.
+
+=== eu-west-1 ===
+Web ACLs: 0 (0 Firewall Manager, 0 local)
+Alarms on DaysToExpiry: none
+TO DO in eu-west-1: nothing. No pinned versions here, so no alarm is needed.
+
+=== AWS's managed rules topic (us-east-1) ===
+This isn't the Firewall Manager administrator account. The subscriptions to AWS's topic belong in security_infra, once for every account: nothing to do here.
+
+CSV written to worklist.csv: 83 row(s).
+
+3 thing(s) to do in account 762649987860.
+~ $ 
+
+
+584477831165
+
+~ $ python3 waf-amr-worklist.py --regions us-east-1 eu-west-1 \
+>     --email IMS_AWS_Accounts@tescoinsurance.com --email kunal.shrivastava@tescoinsurance.com \
+>     --csv worklist.csv | tee worklist.txt
+WAF managed rule groups in account 584477831165, 2026-12-08 15:31 UTC. Read-only.
+
+=== us-east-1 ===
+Web ACLs: 11 (6 Firewall Manager, 5 local)
+  CreatedByCloudFront-23db442f  [CLOUDFRONT, local]
+      rule   AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+      rule   AWS/AWSManagedRulesCommonRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesKnownBadInputsRuleSet  Default  (default version)
+  CreatedByCloudFront-543a3ba1  [CLOUDFRONT, local]
+      rule   AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+      rule   AWS/AWSManagedRulesCommonRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesKnownBadInputsRuleSet  Default  (default version)
+  CreatedByCloudFront-9325f2e1  [CLOUDFRONT, local]
+      rule   AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+      rule   AWS/AWSManagedRulesCommonRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesKnownBadInputsRuleSet  Default  (default version)
+  FMManagedWebACLV2-ims-cloudfront-shield-global-fms-policy-1790260195937  [CLOUDFRONT, Firewall Manager (ims-cloudfront-shield-global-fms-policy)]
+      no managed rule groups
+  FMManagedWebACLV2-ims-prd-api-cf-waf-fms-policy-1783458412294  [CLOUDFRONT, Firewall Manager (ims-prd-api-cf-waf-fms-policy)]
+      first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Version_1.25  (90 days left)
+      first  AWS/AWSManagedRulesCommonRuleSet  Version_1.21  (90 days left)
+      first  AWS/AWSManagedRulesSQLiRuleSet  Version_1.3  (90 days left)
+      first  AWS/AWSManagedRulesLinuxRuleSet  Version_2.6  (90 days left)
+      first  AWS/AWSManagedRulesATPRuleSet  Version_1.0  (pinned; no DaysToExpiry value in the last 3 days)
+      first  AWS/AWSManagedRulesAntiDDoSRuleSet  Default  (default version)
+      first  ims-prd-api-xss-body-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      last   ims-prd-api-cf-waf-custom-rulegroup  (your own rule group: no versions, nothing to do)
+  FMManagedWebACLV2-ims-prd-web-cf-waf-fms-policy-Tescoinsurance-1791205394430  [CLOUDFRONT, Firewall Manager (ims-prd-web-cf-waf-fms-policy-Tescoinsurance)]
+      first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+      first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+      first  AWS/AWSManagedRulesBotControlRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesAntiDDoSRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesCommonRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesSQLiRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesLinuxRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesAdminProtectionRuleSet  Default  (default version)
+      first  ims-prd-web-AnonymousIP-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-prd-web-cf-waf-CategoryMonitoring-exception-rulegroup-Tescoinsurance  (your own rule group: no versions, nothing to do)
+      first  ims-prd-web-cf-waf-custom-rulegroup-Tescoinsurance  (your own rule group: no versions, nothing to do)
+  FMManagedWebACLV2-ims-prd-web-cf-waf-fms-policy-Tescotravelmoney-1790607494231  [CLOUDFRONT, Firewall Manager (ims-prd-web-cf-waf-fms-policy-Tescotravelmoney)]
+      first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+      first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+      first  AWS/AWSManagedRulesBotControlRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesAntiDDoSRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesCommonRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesSQLiRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesLinuxRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesAdminProtectionRuleSet  Default  (default version)
+      first  ims-prd-web-AnonymousIP-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-prd-web-cf-waf-CategoryMonitoring-exception-rulegroup-TescoTravelmoney  (your own rule group: no versions, nothing to do)
+      first  ims-prd-web-cf-waf-custom-rulegroup-Travelmoney  (your own rule group: no versions, nothing to do)
+  FMManagedWebACLV2-ims-prd-web-cf-waf-fms-policy-WQB-1796642034021  [CLOUDFRONT, Firewall Manager (ims-prd-web-cf-waf-fms-policy-WQB)]
+      first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+      first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+      first  AWS/AWSManagedRulesBotControlRuleSet  Version_1.0  (90 days left)
+      first  AWS/AWSManagedRulesAntiDDoSRuleSet  Version_1.0  (90 days left)
+      first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Version_1.26  (90 days left)
+      first  AWS/AWSManagedRulesCommonRuleSet  Version_1.23  (90 days left)
+      first  AWS/AWSManagedRulesSQLiRuleSet  Version_2.5  (90 days left)
+      first  AWS/AWSManagedRulesLinuxRuleSet  Version_2.6  (90 days left)
+      first  AWS/AWSManagedRulesAdminProtectionRuleSet  Version_1.1  (90 days left)
+      first  ims-prd-web-TescoStoresIdentityException-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-prd-web-CategoryHttpLibrary-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-prd-web-SignalNonBrowserUserAgent-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-prd-web-IdentityRateLimit-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-prd-web-DocumentUploadBodySize-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-prd-web-TescoIMSEgressXSS-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  FMManagedWebACLV2-ims-prd-web-cf-waf-fms-policy-YIA-1796641605848  [CLOUDFRONT, Firewall Manager (ims-prd-web-cf-waf-fms-policy-YIA)]
+      first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+      first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+      first  AWS/AWSManagedRulesBotControlRuleSet  Version_1.0  (90 days left)
+      first  AWS/AWSManagedRulesAntiDDoSRuleSet  Version_1.0  (90 days left)
+      first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Version_1.26  (90 days left)
+      first  AWS/AWSManagedRulesCommonRuleSet  Version_1.23  (90 days left)
+      first  AWS/AWSManagedRulesSQLiRuleSet  Version_2.5  (90 days left)
+      first  AWS/AWSManagedRulesLinuxRuleSet  Version_2.6  (90 days left)
+      first  AWS/AWSManagedRulesAdminProtectionRuleSet  Version_1.1  (90 days left)
+      first  ims-prd-web-TescoStoresIdentityException-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-prd-web-CategoryHttpLibrary-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-prd-web-SignalNonBrowserUserAgent-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-prd-web-IdentityRateLimit-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-prd-web-DocumentUploadBodySize-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-prd-web-TescoIMSEgressXSS-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  cf-waf-prod-api  [CLOUDFRONT, local]
+      rule   AWS/AWSManagedRulesKnownBadInputsRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesCommonRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesSQLiRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesLinuxRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesATPRuleSet  Default  (default version)
+  cf-waf-prod-webapp  [CLOUDFRONT, local]
+      rule   AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+      rule   AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+      rule   AWS/AWSManagedRulesBotControlRuleSet  Version_1.0  (90 days left)
+      rule   AWS/AWSManagedRulesAntiDDoSRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesKnownBadInputsRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesCommonRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesSQLiRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesLinuxRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesAdminProtectionRuleSet  Default  (default version)
+      rule   ims-prd-web-CategoryHttpLibrary-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      rule   ims-prd-web-SignalNonBrowserUserAgent-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      rule   ims-prd-web-DocumentUploadBodySize-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      rule   ims-prd-web-TescoIMSEgressXSS-exception-rulegroup  (your own rule group: no versions, nothing to do)
+Alarms on DaysToExpiry: none
+TO DO in us-east-1:
+  1. Create the alerts topic (skip if waf-managed-rule-expiry-alerts already exists here): SNS > Topics > Create topic > Standard, name waf-managed-rule-expiry-alerts > Create topic.
+  2. Subscribe IMS_AWS_Accounts@tescoinsurance.com: SNS > Topics > waf-managed-rule-expiry-alerts > Create subscription > Email, IMS_AWS_Accounts@tescoinsurance.com > Create subscription. Then copy the Confirm subscription link from the AWS Notification email without opening it; SNS > Subscriptions > select it > Confirm subscription > paste the link.
+  3. Subscribe kunal.shrivastava@tescoinsurance.com: SNS > Topics > waf-managed-rule-expiry-alerts > Create subscription > Email, kunal.shrivastava@tescoinsurance.com > Create subscription. Then copy the Confirm subscription link from the AWS Notification email without opening it; SNS > Subscriptions > select it > Confirm subscription > paste the link.
+  4. Create the expiry alarm waf-managed-rule-days-to-expiry: CloudWatch > Alarms > Create alarm > Select metric > Query (or Multi source query) > Editor > paste the query below > Run > Select metric. Period 5 minutes; Static, Lower/Equal, 60; Datapoints to alarm 1 out of 1; missing data: treat as good. Next > In alarm: Select an existing SNS topic, waf-managed-rule-expiry-alerts > Next > Name waf-managed-rule-days-to-expiry > Next > Create alarm.
+        SELECT MIN("DaysToExpiry") FROM "AWS/WAFV2" GROUP BY "Vendor", "ManagedRuleGroup", "Version" ORDER BY MIN() ASC
+
+=== eu-west-1 ===
+Web ACLs: 0 (0 Firewall Manager, 0 local)
+Alarms on DaysToExpiry: none
+TO DO in eu-west-1: nothing. No pinned versions here, so no alarm is needed.
+
+=== AWS's managed rules topic (us-east-1) ===
+This isn't the Firewall Manager administrator account. The subscriptions to AWS's topic belong in security_infra, once for every account: nothing to do here.
+
+CSV written to worklist.csv: 65 row(s).
+
+4 thing(s) to do in account 584477831165.
+
+
+097357356161
+
+
+~ $ python3 waf-amr-worklist.py --regions us-east-1 eu-west-1 \
+>     --email IMS_AWS_Accounts@tescoinsurance.com --email kunal.shrivastava@tescoinsurance.com \
+>     --csv worklist.csv | tee worklist.txt
+WAF managed rule groups in account 097357356161, 2026-12-08 15:16 UTC. Read-only.
+
+=== us-east-1 ===
+Web ACLs: 10 (7 Firewall Manager, 3 local)
+  FMManagedWebACLV2-ims-cloudfront-shield-global-fms-policy-1789748133976  [CLOUDFRONT, Firewall Manager (ims-cloudfront-shield-global-fms-policy)]
+      no managed rule groups
+  FMManagedWebACLV2-ims-ppe-api-cf-waf-fms-policy-1782746367068  [CLOUDFRONT, Firewall Manager (ims-ppe-api-cf-waf-fms-policy)]
+      first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Version_1.25  (90 days left)
+      first  AWS/AWSManagedRulesCommonRuleSet  Version_1.21  (90 days left)
+      first  AWS/AWSManagedRulesSQLiRuleSet  Version_1.3  (90 days left)
+      first  AWS/AWSManagedRulesLinuxRuleSet  Version_2.6  (90 days left)
+      first  AWS/AWSManagedRulesATPRuleSet  Version_1.0  (pinned; no DaysToExpiry value in the last 3 days)
+      first  AWS/AWSManagedRulesAntiDDoSRuleSet  Default  (default version)
+      first  ims-ppe-api-xss-body-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      last   ims-ppe-api-cf-waf-custom-rulegroup  (your own rule group: no versions, nothing to do)
+  FMManagedWebACLV2-ims-ppe-web-cf-waf-fms-policy-Proofid-1794930620561  [CLOUDFRONT, Firewall Manager (ims-ppe-web-cf-waf-fms-policy-Proofid)]
+      first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+      first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+      first  AWS/AWSManagedRulesBotControlRuleSet  Version_1.0  (90 days left)
+      first  AWS/AWSManagedRulesAntiDDoSRuleSet  Version_1.0  (90 days left)
+      first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Version_1.26  (90 days left)
+      first  AWS/AWSManagedRulesCommonRuleSet  Version_1.23  (90 days left)
+      first  AWS/AWSManagedRulesSQLiRuleSet  Version_2.5  (90 days left)
+      first  AWS/AWSManagedRulesLinuxRuleSet  Version_2.6  (90 days left)
+      first  AWS/AWSManagedRulesAdminProtectionRuleSet  Version_1.1  (90 days left)
+      first  ims-ppe-web-CategoryHttpLibrary-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-ppe-web-SignalNonBrowserUserAgent-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-ppe-web-IdentityRateLimit-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-ppe-web-DocumentUploadBodySize-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-ppe-web-TescoIMSEgressXSS-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-ppe-web-TescoStoresIdentityException-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-ppe-web-cf-waf-custom-rulegroup  (your own rule group: no versions, nothing to do)
+  FMManagedWebACLV2-ims-ppe-web-cf-waf-fms-policy-Tescoinsurance-1790099281960  [CLOUDFRONT, Firewall Manager (ims-ppe-web-cf-waf-fms-policy-Tescoinsurance)]
+      first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+      first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+      first  AWS/AWSManagedRulesBotControlRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesAntiDDoSRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesCommonRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesSQLiRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesLinuxRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesAdminProtectionRuleSet  Default  (default version)
+      first  ims-ppe-web-cf-waf-custom-rulegroup-Tescoinsurance  (your own rule group: no versions, nothing to do)
+  FMManagedWebACLV2-ims-ppe-web-cf-waf-fms-policy-Tescotravelmoney-1790101183546  [CLOUDFRONT, Firewall Manager (ims-ppe-web-cf-waf-fms-policy-Tescotravelmoney)]
+      first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+      first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+      first  AWS/AWSManagedRulesBotControlRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesAntiDDoSRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesCommonRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesSQLiRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesLinuxRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesAdminProtectionRuleSet  Default  (default version)
+      first  ims-ppe-web-cf-waf-custom-rulegroup-Travelmoney  (your own rule group: no versions, nothing to do)
+  FMManagedWebACLV2-ims-ppe-web-cf-waf-fms-policy-WQB-1794915301134  [CLOUDFRONT, Firewall Manager (ims-ppe-web-cf-waf-fms-policy-WQB)]
+      first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+      first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+      first  AWS/AWSManagedRulesBotControlRuleSet  Version_1.0  (90 days left)
+      first  AWS/AWSManagedRulesAntiDDoSRuleSet  Version_1.0  (90 days left)
+      first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Version_1.26  (90 days left)
+      first  AWS/AWSManagedRulesCommonRuleSet  Version_1.23  (90 days left)
+      first  AWS/AWSManagedRulesSQLiRuleSet  Version_2.5  (90 days left)
+      first  AWS/AWSManagedRulesLinuxRuleSet  Version_2.6  (90 days left)
+      first  AWS/AWSManagedRulesAdminProtectionRuleSet  Version_1.1  (90 days left)
+      first  ims-ppe-web-CategoryHttpLibrary-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-ppe-web-SignalNonBrowserUserAgent-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-ppe-web-IdentityRateLimit-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-ppe-web-DocumentUploadBodySize-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-ppe-web-TescoIMSEgressXSS-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-ppe-web-TescoStoresIdentityException-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-ppe-web-cf-waf-custom-rulegroup  (your own rule group: no versions, nothing to do)
+  FMManagedWebACLV2-ims-ppe-web-cf-waf-fms-policy-YIA-1794921820576  [CLOUDFRONT, local, with Firewall Manager rule groups]
+      first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+      first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+      first  AWS/AWSManagedRulesBotControlRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesAntiDDoSRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesCommonRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesSQLiRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesLinuxRuleSet  Default  (default version)
+      first  AWS/AWSManagedRulesAdminProtectionRuleSet  Default  (default version)
+      first  ims-ppe-web-CategoryHttpLibrary-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-ppe-web-SignalNonBrowserUserAgent-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-ppe-web-IdentityRateLimit-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-ppe-web-DocumentUploadBodySize-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-ppe-web-TescoIMSEgressXSS-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-ppe-web-TescoStoresIdentityException-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-ppe-web-cf-waf-custom-rulegroup  (your own rule group: no versions, nothing to do)
+  FMManagedWebACLV2-ims-ppe-web-cf-waf-fms-policy-YIA-1794922391193  [CLOUDFRONT, Firewall Manager (ims-ppe-web-cf-waf-fms-policy-YIA)]
+      first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+      first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+      first  AWS/AWSManagedRulesBotControlRuleSet  Version_1.0  (90 days left)
+      first  AWS/AWSManagedRulesAntiDDoSRuleSet  Version_1.0  (90 days left)
+      first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Version_1.26  (90 days left)
+      first  AWS/AWSManagedRulesCommonRuleSet  Version_1.23  (90 days left)
+      first  AWS/AWSManagedRulesSQLiRuleSet  Version_2.5  (90 days left)
+      first  AWS/AWSManagedRulesLinuxRuleSet  Version_2.6  (90 days left)
+      first  AWS/AWSManagedRulesAdminProtectionRuleSet  Version_1.1  (90 days left)
+      first  ims-ppe-web-CategoryHttpLibrary-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-ppe-web-SignalNonBrowserUserAgent-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-ppe-web-IdentityRateLimit-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-ppe-web-DocumentUploadBodySize-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-ppe-web-TescoIMSEgressXSS-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-ppe-web-TescoStoresIdentityException-rulegroup  (your own rule group: no versions, nothing to do)
+      first  ims-ppe-web-cf-waf-custom-rulegroup  (your own rule group: no versions, nothing to do)
+  cf-waf-nonprod-api  [CLOUDFRONT, local]
+      rule   AWS/AWSManagedRulesKnownBadInputsRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesCommonRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesSQLiRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesLinuxRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesATPRuleSet  Default  (default version)
+  cf-waf-nonprod-webapp  [CLOUDFRONT, local]
+      rule   AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+      rule   AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+      rule   AWS/AWSManagedRulesBotControlRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesAntiDDoSRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesKnownBadInputsRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesCommonRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesSQLiRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesLinuxRuleSet  Default  (default version)
+      rule   AWS/AWSManagedRulesAdminProtectionRuleSet  Default  (default version)
+      rule   ims-ppe-web-CategoryHttpLibrary-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      rule   ims-ppe-web-SignalNonBrowserUserAgent-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      rule   ims-ppe-web-DocumentUploadBodySize-exception-rulegroup  (your own rule group: no versions, nothing to do)
+      rule   ims-ppe-web-TescoIMSEgressXSS-exception-rulegroup  (your own rule group: no versions, nothing to do)
+Alarms on DaysToExpiry: none
+TO DO in us-east-1:
+  1. Create the alerts topic (skip if waf-managed-rule-expiry-alerts already exists here): SNS > Topics > Create topic > Standard, name waf-managed-rule-expiry-alerts > Create topic.
+  2. Subscribe IMS_AWS_Accounts@tescoinsurance.com: SNS > Topics > waf-managed-rule-expiry-alerts > Create subscription > Email, IMS_AWS_Accounts@tescoinsurance.com > Create subscription. Then copy the Confirm subscription link from the AWS Notification email without opening it; SNS > Subscriptions > select it > Confirm subscription > paste the link.
+  3. Subscribe kunal.shrivastava@tescoinsurance.com: SNS > Topics > waf-managed-rule-expiry-alerts > Create subscription > Email, kunal.shrivastava@tescoinsurance.com > Create subscription. Then copy the Confirm subscription link from the AWS Notification email without opening it; SNS > Subscriptions > select it > Confirm subscription > paste the link.
+  4. Create the expiry alarm waf-managed-rule-days-to-expiry: CloudWatch > Alarms > Create alarm > Select metric > Query (or Multi source query) > Editor > paste the query below > Run > Select metric. Period 5 minutes; Static, Lower/Equal, 60; Datapoints to alarm 1 out of 1; missing data: treat as good. Next > In alarm: Select an existing SNS topic, waf-managed-rule-expiry-alerts > Next > Name waf-managed-rule-days-to-expiry > Next > Create alarm.
+        SELECT MIN("DaysToExpiry") FROM "AWS/WAFV2" GROUP BY "Vendor", "ManagedRuleGroup", "Version" ORDER BY MIN() ASC
+
+=== eu-west-1 ===
+Web ACLs: 0 (0 Firewall Manager, 0 local)
+Alarms on DaysToExpiry: none
+TO DO in eu-west-1: nothing. No pinned versions here, so no alarm is needed.
+
+=== AWS's managed rules topic (us-east-1) ===
+This isn't the Firewall Manager administrator account. The subscriptions to AWS's topic belong in security_infra, once for every account: nothing to do here.
+
+CSV written to worklist.csv: 74 row(s).
+
+4 thing(s) to do in account 097357356161.
+~ $ 
+
+
+central account
+~ $ python3 waf-amr-worklist.py --regions us-east-1 eu-west-1 \
+>     --email IMS_AWS_Accounts@tescoinsurance.com --email kunal.shrivastava@tescoinsurance.com \
+>     --csv worklist.csv | tee worklist.txt
+WAF managed rule groups in account 119810927880, 2026-12-08 15:26 UTC. Read-only.
+
+=== us-east-1 ===
+Web ACLs: 0 (0 Firewall Manager, 0 local)
+Alarms on DaysToExpiry: none
+TO DO in us-east-1: nothing. No pinned versions here, so no alarm is needed.
+Firewall Manager WAF policies in us-east-1: 18
+  ims-tst-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+  ims-tst-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+  ims-tst-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesBotControlRuleSet  Version_1.0
+  ims-tst-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesAntiDDoSRuleSet  Version_1.0
+  ims-tst-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Version_1.26
+  ims-tst-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesCommonRuleSet  Version_1.23
+  ims-tst-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesSQLiRuleSet  Version_2.5
+  ims-tst-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesLinuxRuleSet  Version_2.6
+  ims-tst-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesAdminProtectionRuleSet  Version_1.1
+  ims-tst-web-cf-waf-fms-policy-WQB  first  ims-tst-web-AnonymousIP-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-tst-web-cf-waf-fms-policy-WQB  first  ims-tst-web-CategoryHttpLibrary-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-tst-web-cf-waf-fms-policy-WQB  first  ims-tst-web-SignalNonBrowserUserAgent-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-tst-web-cf-waf-fms-policy-WQB  first  ims-tst-web-IdentityRateLimit-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-tst-web-cf-waf-fms-policy-WQB  first  ims-tst-web-DocumentUploadBodySize-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-tst-web-cf-waf-fms-policy-WQB  first  ims-tst-web-TescoIMSEgressXSS-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-tst-web-cf-waf-fms-policy-WQB  first  ims-tst-web-TescoStoresIdentityException-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-tst-web-cf-waf-fms-policy-WQB  first  ims-tst-web-cf-waf-custom-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-ppe-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+  ims-ppe-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+  ims-ppe-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesBotControlRuleSet  Version_1.0
+  ims-ppe-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesAntiDDoSRuleSet  Version_1.0
+  ims-ppe-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Version_1.26
+  ims-ppe-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesCommonRuleSet  Version_1.23
+  ims-ppe-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesSQLiRuleSet  Version_2.5
+  ims-ppe-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesLinuxRuleSet  Version_2.6
+  ims-ppe-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesAdminProtectionRuleSet  Version_1.1
+  ims-ppe-web-cf-waf-fms-policy-WQB  first  ims-ppe-web-CategoryHttpLibrary-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-ppe-web-cf-waf-fms-policy-WQB  first  ims-ppe-web-SignalNonBrowserUserAgent-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-ppe-web-cf-waf-fms-policy-WQB  first  ims-ppe-web-IdentityRateLimit-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-ppe-web-cf-waf-fms-policy-WQB  first  ims-ppe-web-DocumentUploadBodySize-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-ppe-web-cf-waf-fms-policy-WQB  first  ims-ppe-web-TescoIMSEgressXSS-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-ppe-web-cf-waf-fms-policy-WQB  first  ims-ppe-web-TescoStoresIdentityException-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-ppe-web-cf-waf-fms-policy-WQB  first  ims-ppe-web-cf-waf-custom-rulegroup  (your own rule group: no versions, nothing to do)
+   ims-tst-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+   ims-tst-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+   ims-tst-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesBotControlRuleSet  Default
+   ims-tst-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesAntiDDoSRuleSet  Default
+   ims-tst-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Default
+   ims-tst-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesCommonRuleSet  Default
+   ims-tst-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesSQLiRuleSet  Default
+   ims-tst-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesLinuxRuleSet  Default
+   ims-tst-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesAdminProtectionRuleSet  Default
+   ims-tst-web-cf-waf-fms-policy-Tescotravelmoney  first  ims-tst-web-cf-waf-custom-rulegroup-Travelmoney  (your own rule group: no versions, nothing to do)
+  ims-ppe-api-cf-waf-fms-policy  first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Version_1.25
+  ims-ppe-api-cf-waf-fms-policy  first  AWS/AWSManagedRulesCommonRuleSet  Version_1.21
+  ims-ppe-api-cf-waf-fms-policy  first  AWS/AWSManagedRulesSQLiRuleSet  Version_1.3
+  ims-ppe-api-cf-waf-fms-policy  first  AWS/AWSManagedRulesLinuxRuleSet  Version_2.6
+  ims-ppe-api-cf-waf-fms-policy  first  AWS/AWSManagedRulesATPRuleSet  Version_1.0
+  ims-ppe-api-cf-waf-fms-policy  first  AWS/AWSManagedRulesAntiDDoSRuleSet  Default
+  ims-ppe-api-cf-waf-fms-policy  first  ims-ppe-api-xss-body-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-ppe-api-cf-waf-fms-policy  last   ims-ppe-api-cf-waf-custom-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-ppe-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+  ims-ppe-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+  ims-ppe-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesBotControlRuleSet  Version_1.0
+  ims-ppe-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesAntiDDoSRuleSet  Version_1.0
+  ims-ppe-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Version_1.26
+  ims-ppe-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesCommonRuleSet  Version_1.23
+  ims-ppe-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesSQLiRuleSet  Version_2.5
+  ims-ppe-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesLinuxRuleSet  Version_2.6
+  ims-ppe-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesAdminProtectionRuleSet  Version_1.1
+  ims-ppe-web-cf-waf-fms-policy-YIA  first  ims-ppe-web-CategoryHttpLibrary-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-ppe-web-cf-waf-fms-policy-YIA  first  ims-ppe-web-SignalNonBrowserUserAgent-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-ppe-web-cf-waf-fms-policy-YIA  first  ims-ppe-web-IdentityRateLimit-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-ppe-web-cf-waf-fms-policy-YIA  first  ims-ppe-web-DocumentUploadBodySize-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-ppe-web-cf-waf-fms-policy-YIA  first  ims-ppe-web-TescoIMSEgressXSS-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-ppe-web-cf-waf-fms-policy-YIA  first  ims-ppe-web-TescoStoresIdentityException-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-ppe-web-cf-waf-fms-policy-YIA  first  ims-ppe-web-cf-waf-custom-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-tst-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+  ims-tst-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+  ims-tst-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesBotControlRuleSet  Version_8.0
+  ims-tst-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesAntiDDoSRuleSet  Default
+  ims-tst-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Default
+  ims-tst-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesCommonRuleSet  Default
+  ims-tst-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesSQLiRuleSet  Default
+  ims-tst-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesLinuxRuleSet  Default
+  ims-tst-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesAdminProtectionRuleSet  Default
+  ims-tst-web-cf-waf-fms-policy-Tescoinsurance  first  ims-tst-web-cf-waf-custom-rulegroup-Tescoinsurance  (your own rule group: no versions, nothing to do)
+  ims-tst-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+  ims-tst-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+  ims-tst-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesBotControlRuleSet  Version_1.0
+  ims-tst-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesAntiDDoSRuleSet  Version_1.0
+  ims-tst-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Version_1.26
+  ims-tst-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesCommonRuleSet  Version_1.23
+  ims-tst-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesSQLiRuleSet  Version_2.5
+  ims-tst-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesLinuxRuleSet  Version_2.6
+  ims-tst-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesAdminProtectionRuleSet  Version_1.1
+  ims-tst-web-cf-waf-fms-policy-YIA  first  ims-tst-web-AnonymousIP-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-tst-web-cf-waf-fms-policy-YIA  first  ims-tst-web-CategoryHttpLibrary-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-tst-web-cf-waf-fms-policy-YIA  first  ims-tst-web-SignalNonBrowserUserAgent-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-tst-web-cf-waf-fms-policy-YIA  first  ims-tst-web-IdentityRateLimit-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-tst-web-cf-waf-fms-policy-YIA  first  ims-tst-web-DocumentUploadBodySize-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-tst-web-cf-waf-fms-policy-YIA  first  ims-tst-web-TescoIMSEgressXSS-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-tst-web-cf-waf-fms-policy-YIA  first  ims-tst-web-TescoStoresIdentityException-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-tst-web-cf-waf-fms-policy-YIA  first  ims-tst-web-cf-waf-custom-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-ppe-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+  ims-ppe-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+  ims-ppe-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesBotControlRuleSet  Default
+  ims-ppe-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesAntiDDoSRuleSet  Default
+  ims-ppe-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Default
+  ims-ppe-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesCommonRuleSet  Default
+  ims-ppe-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesSQLiRuleSet  Default
+  ims-ppe-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesLinuxRuleSet  Default
+  ims-ppe-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesAdminProtectionRuleSet  Default
+  ims-ppe-web-cf-waf-fms-policy-Tescoinsurance  first  ims-ppe-web-cf-waf-custom-rulegroup-Tescoinsurance  (your own rule group: no versions, nothing to do)
+  ims-prd-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+  ims-prd-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+  ims-prd-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesBotControlRuleSet  Version_1.0
+  ims-prd-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesAntiDDoSRuleSet  Version_1.0
+  ims-prd-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Version_1.26
+  ims-prd-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesCommonRuleSet  Version_1.23
+  ims-prd-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesSQLiRuleSet  Version_2.5
+  ims-prd-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesLinuxRuleSet  Version_2.6
+  ims-prd-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesAdminProtectionRuleSet  Version_1.1
+  ims-prd-web-cf-waf-fms-policy-Proofid  first  ims-prd-web-TescoStoresIdentityException-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-prd-web-cf-waf-fms-policy-Proofid  first  ims-prd-web-CategoryHttpLibrary-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-prd-web-cf-waf-fms-policy-Proofid  first  ims-prd-web-SignalNonBrowserUserAgent-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-prd-web-cf-waf-fms-policy-Proofid  first  ims-prd-web-IdentityRateLimit-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-prd-web-cf-waf-fms-policy-Proofid  first  ims-prd-web-DocumentUploadBodySize-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-prd-web-cf-waf-fms-policy-Proofid  first  ims-prd-web-TescoIMSEgressXSS-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-tst-api-cf-waf-fms-policy  first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Version_1.25
+  ims-tst-api-cf-waf-fms-policy  first  AWS/AWSManagedRulesCommonRuleSet  Version_1.21
+  ims-tst-api-cf-waf-fms-policy  first  AWS/AWSManagedRulesSQLiRuleSet  Version_1.3
+  ims-tst-api-cf-waf-fms-policy  first  AWS/AWSManagedRulesLinuxRuleSet  Version_2.6
+  ims-tst-api-cf-waf-fms-policy  first  AWS/AWSManagedRulesATPRuleSet  Version_1.0
+  ims-tst-api-cf-waf-fms-policy  first  AWS/AWSManagedRulesAntiDDoSRuleSet  Default
+  ims-tst-api-cf-waf-fms-policy  first  ims-tst-api-xss-body-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-tst-api-cf-waf-fms-policy  last   ims-tst-api-cf-waf-custom-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-prd-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+  ims-prd-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+  ims-prd-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesBotControlRuleSet  Version_1.0
+  ims-prd-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesAntiDDoSRuleSet  Version_1.0
+  ims-prd-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Version_1.26
+  ims-prd-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesCommonRuleSet  Version_1.23
+  ims-prd-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesSQLiRuleSet  Version_2.5
+  ims-prd-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesLinuxRuleSet  Version_2.6
+  ims-prd-web-cf-waf-fms-policy-WQB  first  AWS/AWSManagedRulesAdminProtectionRuleSet  Version_1.1
+  ims-prd-web-cf-waf-fms-policy-WQB  first  ims-prd-web-TescoStoresIdentityException-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-prd-web-cf-waf-fms-policy-WQB  first  ims-prd-web-CategoryHttpLibrary-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-prd-web-cf-waf-fms-policy-WQB  first  ims-prd-web-SignalNonBrowserUserAgent-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-prd-web-cf-waf-fms-policy-WQB  first  ims-prd-web-IdentityRateLimit-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-prd-web-cf-waf-fms-policy-WQB  first  ims-prd-web-DocumentUploadBodySize-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-prd-web-cf-waf-fms-policy-WQB  first  ims-prd-web-TescoIMSEgressXSS-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-prd-api-cf-waf-fms-policy  first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Version_1.25
+  ims-prd-api-cf-waf-fms-policy  first  AWS/AWSManagedRulesCommonRuleSet  Version_1.21
+  ims-prd-api-cf-waf-fms-policy  first  AWS/AWSManagedRulesSQLiRuleSet  Version_1.3
+  ims-prd-api-cf-waf-fms-policy  first  AWS/AWSManagedRulesLinuxRuleSet  Version_2.6
+  ims-prd-api-cf-waf-fms-policy  first  AWS/AWSManagedRulesATPRuleSet  Version_1.0
+  ims-prd-api-cf-waf-fms-policy  first  AWS/AWSManagedRulesAntiDDoSRuleSet  Default
+  ims-prd-api-cf-waf-fms-policy  first  ims-prd-api-xss-body-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-prd-api-cf-waf-fms-policy  last   ims-prd-api-cf-waf-custom-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-ppe-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+  ims-ppe-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+  ims-ppe-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesBotControlRuleSet  Default
+  ims-ppe-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesAntiDDoSRuleSet  Default
+  ims-ppe-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Default
+  ims-ppe-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesCommonRuleSet  Default
+  ims-ppe-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesSQLiRuleSet  Default
+  ims-ppe-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesLinuxRuleSet  Default
+  ims-ppe-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesAdminProtectionRuleSet  Default
+  ims-ppe-web-cf-waf-fms-policy-Tescotravelmoney  first  ims-ppe-web-cf-waf-custom-rulegroup-Travelmoney  (your own rule group: no versions, nothing to do)
+  ims-prd-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+  ims-prd-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+  ims-prd-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesBotControlRuleSet  Default
+  ims-prd-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesAntiDDoSRuleSet  Default
+  ims-prd-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Default
+  ims-prd-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesCommonRuleSet  Default
+  ims-prd-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesSQLiRuleSet  Default
+  ims-prd-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesLinuxRuleSet  Default
+  ims-prd-web-cf-waf-fms-policy-Tescotravelmoney  first  AWS/AWSManagedRulesAdminProtectionRuleSet  Default
+  ims-prd-web-cf-waf-fms-policy-Tescotravelmoney  first  ims-prd-web-AnonymousIP-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-prd-web-cf-waf-fms-policy-Tescotravelmoney  first  ims-prd-web-cf-waf-CategoryMonitoring-exception-rulegroup-TescoTravelmoney  (your own rule group: no versions, nothing to do)
+  ims-prd-web-cf-waf-fms-policy-Tescotravelmoney  first  ims-prd-web-cf-waf-custom-rulegroup-Travelmoney  (your own rule group: no versions, nothing to do)
+  ims-prd-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+  ims-prd-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+  ims-prd-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesBotControlRuleSet  Version_1.0
+  ims-prd-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesAntiDDoSRuleSet  Version_1.0
+  ims-prd-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Version_1.26
+  ims-prd-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesCommonRuleSet  Version_1.23
+  ims-prd-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesSQLiRuleSet  Version_2.5
+  ims-prd-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesLinuxRuleSet  Version_2.6
+  ims-prd-web-cf-waf-fms-policy-YIA  first  AWS/AWSManagedRulesAdminProtectionRuleSet  Version_1.1
+  ims-prd-web-cf-waf-fms-policy-YIA  first  ims-prd-web-TescoStoresIdentityException-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-prd-web-cf-waf-fms-policy-YIA  first  ims-prd-web-CategoryHttpLibrary-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-prd-web-cf-waf-fms-policy-YIA  first  ims-prd-web-SignalNonBrowserUserAgent-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-prd-web-cf-waf-fms-policy-YIA  first  ims-prd-web-IdentityRateLimit-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-prd-web-cf-waf-fms-policy-YIA  first  ims-prd-web-DocumentUploadBodySize-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-prd-web-cf-waf-fms-policy-YIA  first  ims-prd-web-TescoIMSEgressXSS-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-ppe-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+  ims-ppe-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+  ims-ppe-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesBotControlRuleSet  Version_1.0
+  ims-ppe-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesAntiDDoSRuleSet  Version_1.0
+  ims-ppe-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Version_1.26
+  ims-ppe-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesCommonRuleSet  Version_1.23
+  ims-ppe-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesSQLiRuleSet  Version_2.5
+  ims-ppe-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesLinuxRuleSet  Version_2.6
+  ims-ppe-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesAdminProtectionRuleSet  Version_1.1
+  ims-ppe-web-cf-waf-fms-policy-Proofid  first  ims-ppe-web-CategoryHttpLibrary-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-ppe-web-cf-waf-fms-policy-Proofid  first  ims-ppe-web-SignalNonBrowserUserAgent-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-ppe-web-cf-waf-fms-policy-Proofid  first  ims-ppe-web-IdentityRateLimit-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-ppe-web-cf-waf-fms-policy-Proofid  first  ims-ppe-web-DocumentUploadBodySize-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-ppe-web-cf-waf-fms-policy-Proofid  first  ims-ppe-web-TescoIMSEgressXSS-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-ppe-web-cf-waf-fms-policy-Proofid  first  ims-ppe-web-TescoStoresIdentityException-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-ppe-web-cf-waf-fms-policy-Proofid  first  ims-ppe-web-cf-waf-custom-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-tst-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+  ims-tst-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+  ims-tst-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesBotControlRuleSet  Version_1.0
+  ims-tst-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesAntiDDoSRuleSet  Version_1.0
+  ims-tst-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Version_1.26
+  ims-tst-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesCommonRuleSet  Version_1.23
+  ims-tst-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesSQLiRuleSet  Version_2.5
+  ims-tst-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesLinuxRuleSet  Version_2.6
+  ims-tst-web-cf-waf-fms-policy-Proofid  first  AWS/AWSManagedRulesAdminProtectionRuleSet  Version_1.1
+  ims-tst-web-cf-waf-fms-policy-Proofid  first  ims-tst-web-AnonymousIP-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-tst-web-cf-waf-fms-policy-Proofid  first  ims-tst-web-CategoryHttpLibrary-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-tst-web-cf-waf-fms-policy-Proofid  first  ims-tst-web-SignalNonBrowserUserAgent-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-tst-web-cf-waf-fms-policy-Proofid  first  ims-tst-web-IdentityRateLimit-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-tst-web-cf-waf-fms-policy-Proofid  first  ims-tst-web-DocumentUploadBodySize-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-tst-web-cf-waf-fms-policy-Proofid  first  ims-tst-web-TescoIMSEgressXSS-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-tst-web-cf-waf-fms-policy-Proofid  first  ims-tst-web-TescoStoresIdentityException-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-tst-web-cf-waf-fms-policy-Proofid  first  ims-tst-web-cf-waf-custom-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-prd-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+  ims-prd-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+  ims-prd-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesBotControlRuleSet  Default
+  ims-prd-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesAntiDDoSRuleSet  Default
+  ims-prd-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Default
+  ims-prd-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesCommonRuleSet  Default
+  ims-prd-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesSQLiRuleSet  Default
+  ims-prd-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesLinuxRuleSet  Default
+  ims-prd-web-cf-waf-fms-policy-Tescoinsurance  first  AWS/AWSManagedRulesAdminProtectionRuleSet  Default
+  ims-prd-web-cf-waf-fms-policy-Tescoinsurance  first  ims-prd-web-AnonymousIP-exception-rulegroup  (your own rule group: no versions, nothing to do)
+  ims-prd-web-cf-waf-fms-policy-Tescoinsurance  first  ims-prd-web-cf-waf-CategoryMonitoring-exception-rulegroup-Tescoinsurance  (your own rule group: no versions, nothing to do)
+  ims-prd-web-cf-waf-fms-policy-Tescoinsurance  first  ims-prd-web-cf-waf-custom-rulegroup-Tescoinsurance  (your own rule group: no versions, nothing to do)
+
+=== eu-west-1 ===
+Web ACLs: 0 (0 Firewall Manager, 0 local)
+Alarms on DaysToExpiry: none
+TO DO in eu-west-1: nothing. No pinned versions here, so no alarm is needed.
+Firewall Manager WAF policies in eu-west-1: 1
+  ims-prod-web-waf-fms-policy  first  AWS/AWSManagedRulesAmazonIpReputationList  (not versioned)
+  ims-prod-web-waf-fms-policy  first  AWS/AWSManagedRulesAnonymousIpList  (not versioned)
+  ims-prod-web-waf-fms-policy  first  AWS/AWSManagedRulesBotControlRuleSet  Default
+  ims-prod-web-waf-fms-policy  first  AWS/AWSManagedRulesKnownBadInputsRuleSet  Default
+  ims-prod-web-waf-fms-policy  last   AWS/AWSManagedRulesCommonRuleSet  Default
+  ims-prod-web-waf-fms-policy  last   AWS/AWSManagedRulesSQLiRuleSet  Default
+
+=== AWS's managed rules topic (us-east-1) ===
+IMS_AWS_Accounts@tescoinsurance.com: not subscribed.
+kunal.shrivastava@tescoinsurance.com: not subscribed.
+TO DO:
+  1. Subscribe IMS_AWS_Accounts@tescoinsurance.com: SNS (us-east-1) > Subscriptions > Create subscription > Topic ARN arn:aws:sns:us-east-1:248400274283:aws-managed-waf-rule-notifications > Email, IMS_AWS_Accounts@tescoinsurance.com > leave the filter off > Create subscription. Then copy the Confirm subscription link from the AWS Notification email without opening it; SNS > Subscriptions > select it > Confirm subscription > paste the link.
+  2. Subscribe kunal.shrivastava@tescoinsurance.com: SNS (us-east-1) > Subscriptions > Create subscription > Topic ARN arn:aws:sns:us-east-1:248400274283:aws-managed-waf-rule-notifications > Email, kunal.shrivastava@tescoinsurance.com > leave the filter off > Create subscription. Then copy the Confirm subscription link from the AWS Notification email without opening it; SNS > Subscriptions > select it > Confirm subscription > paste the link.
+
+CSV written to worklist.csv: 0 row(s).
+
+2 thing(s) to do in account 119810927880.
+~ $ 
+
+
+
