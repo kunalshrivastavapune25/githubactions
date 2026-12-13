@@ -1,0 +1,785 @@
+================================================================================
+AWS OPERATIONS MONITOR SUMMARY
+================================================================================
+Report      : Ops Monitor: the daily report (BAU, FinOps and Security)
+Report Date : 2026-12-11 06:00 (UTC+05:30)
+Scope       : 7 AWS Accounts | 2 Regions (eu-west-1, us-east-1)
+Total Alerts: 100 Issues Requiring Attention (4 New)
+Resolved    : 1 since the last report
+Full Report : web page and PDF, open in any browser without AWS sign-in: links
+              in section 5 (FULL REPORT REFERENCE).
+
+--------------------------------------------------------------------------------
+1. EXECUTIVE SUMMARY
+--------------------------------------------------------------------------------
+Status: Compliant = nothing to fix | Attention = issues to fix | Unchecked = no
+issues found, but not everything could be checked.
+
+1.1 BAU Issue Details
+Scan ID        | Status       |    Issues |    New | Key Highlights
+-------        | ------       |    ------ |    --- | --------------
+BAU Scan 01    | Attention    |         2 |      2 | Backup Jobs: 160/162 jobs succeeded (24h)
+BAU Scan 02    | Attention    |        22 |      0 | EC2 Patching: 74/96 OK; 2 unmanaged by SSM
+
+1.2 FinOps Issue Details
+Scan ID           | Status       |    Issues |    New |    Est. Savings/mo | Key Highlights
+-------           | ------       |    ------ |    --- |    --------------- | --------------
+FinOps Scan 01    | Attention    |         6 |      1 |               $251 | Unattached EBS: 6 volumes, 2,550 GiB
+FinOps Scan 02    | Attention    |        29 |      0 |                  - | Log Retention: 31 never expire; 195.0 GiB (~$6/mo stored)
+FinOps Scan 03    | Attention    |         1 |      0 |                 $4 | Elastic IPs: 1 of 3 not associated
+FinOps Scan 04    | Attention    |         5 |      0 |                $24 | EBS Snapshots: 1 orphaned, 4 old; up to 486 GiB
+FinOps Scan 05    | Attention    |         1 |      0 |                $34 | Stopped EC2: 1 stopped 30+ days; 300 GiB
+FinOps Scan 06    | Attention    |         1 |      0 |           no price | Idle EC2: 1 of 96 idle for 14 days
+FinOps Scan 07    | Attention    |         6 |      0 |                $18 | gp2 to gp3: 6 gp2 volumes, 2,400 GiB
+Total             |              |        49 |      1 |               $331 | All FinOps scans (estimate)
+
+1.3 Security Issue Details
+Scan ID             | Status       |    Issues |    New | Key Highlights
+-------             | ------       |    ------ |    --- | --------------
+Security Scan 01    | Attention    |        12 |      0 | WAF Rule Groups: 9/13 OK; nearest expiry 45 days
+Security Scan 02    | Attention    |         3 |      0 | Unused IAM Policies: 3 of 5 unused
+Security Scan 03    | Attention    |         2 |      0 | S3 Public Access: BPA on in 6/7 accounts; 1 public bucket
+Security Scan 04    | Attention    |         1 |      0 | Root User: 6/7 accounts OK; 1 without root MFA
+Security Scan 05    | Attention    |         3 |      1 | Security Groups: 3 open to the internet (1 in use)
+Security Scan 06    | Attention    |         4 |      0 | IAM Users: 2 old keys, 1 unused key, 1 user without MFA
+Security Scan 07    | Attention    |         2 |      0 | EBS Encryption: on in 13/14 Regions; 2 unencrypted volumes
+
+Total Potential Cost Savings (estimated): $331 per month | $3,972 per year
+These are estimates, not confirmed savings: USD list prices for us-east-1
+(December 2026) from settings.json, with each resource counted once. Confirm the
+actual savings in Cost Explorer after the change. * 1 item without a price in
+settings.json is not included. Not estimated: FinOps Scan 02.
+
+--------------------------------------------------------------------------------
+2. BAU OPERATIONS
+--------------------------------------------------------------------------------
+
+[ATTENTION] BAU SCAN 01 - AWS BACKUP JOBS (2 Issues | 2 New)
+- Summary: 162 backup jobs checked in the last 24 hours: 160 completed, 1
+  expired, 1 failed.
+- Impacted Accounts:
+  * 222222222222 (Network Services PRD)    : 1 failed
+  * 444444444444 (Directory_Services)      : 1 expired
+- Recommended Action: Open each job in AWS Backup > Jobs to see why it didn't
+  complete, and start an on-demand backup if the resource needs one now.
+
+[ATTENTION] BAU SCAN 02 - EC2 INSTANCE PATCHING (22 Issues)
+- Summary: 96 instances checked; 74 fully compliant.
+- Key Breakdown:
+  * Critical/Security missing (20)    : 9 in 666666666666 (CUST), 6 in
+                                        222222222222 (Network Services PRD), 4
+                                        in 777777777777 (TU) and 1 more account;
+                                        up to 2 Critical on one node
+  * Not managed by SSM (2)            : 1 in 444444444444 (Directory_Services),
+                                        1 in 666666666666 (CUST)
+- Recommended Action: Install the missing patches (check each node's patch
+  policy and baseline); enroll the unmanaged instances in Systems Manager (the
+  SSM Agent and an instance profile that allows it).
+
+--------------------------------------------------------------------------------
+3. FINOPS & COST OPTIMIZATION
+--------------------------------------------------------------------------------
+
+[ATTENTION] FINOPS SCAN 01 - UNATTACHED EBS VOLUMES (6 Issues | 1 New)
+- Summary: 6 of 14 EBS volumes are unattached (2,550 GiB).
+- Est. Savings: about $251 a month ($3,012 a year) if every item listed is
+  fixed; an estimate at list prices.
+- Top Impacted Accounts (by Monthly Spend):
+  * 666666666666 (CUST)                  : 5 volumes | 2,350 GiB | ~$235/mo
+  * 444444444444 (Directory_Services)    :     1 volume |      200 GiB | ~$16/mo
+- Recommended Action: Review the volumes with their owners, take a snapshot of
+  any data that must be kept, then delete the rest, or add the ones you keep on
+  purpose to the exceptions in settings.json.
+
+[ATTENTION] FINOPS SCAN 02 - CLOUDWATCH LOG GROUPS WITHOUT RETENTION (29 Issues)
+- Summary: 32 log groups checked; 31 never expire (195.0 GiB, about $6 a month
+  to store). The 29 that store 1 GiB or more are flagged:
+  * 666666666666 (CUST)                    : /app/cust-29 (9.7 GiB),
+                                             /app/cust-28 (9.3 GiB),
+                                             /app/cust-27 (9.0 GiB) and 24 more
+  * 222222222222 (Network Services PRD)    : /aws/lambda/claims-api (38.0 GiB),
+                                             /ecs/quote-engine (12.0 GiB)
+- Recommended Action: Set a retention period on each flagged log group (for
+  example 30, 90 or 365 days, as your logging policy requires): RetentionInDays
+  in its CloudFormation template, or Actions > Edit retention setting in the
+  CloudWatch console.
+
+[ATTENTION] FINOPS SCAN 03 - UNASSOCIATED ELASTIC IP ADDRESSES
+  (1 Issue | 1 Resolved)
+- Summary: 3 Elastic IP addresses checked; 1 is allocated but not associated
+  with anything.
+- Est. Savings: about $4 a month ($48 a year) if every item listed is fixed;
+  an estimate at list prices.
+- Impacted Accounts:
+  * 666666666666 (CUST)    : 54.72.10.11
+- Recommended Action: Release the addresses nobody needs (EC2 > Elastic IPs),
+  and add the ones you keep on purpose to the exceptions in settings.json.
+
+[ATTENTION] FINOPS SCAN 04 - ORPHANED AND OLD EBS SNAPSHOTS (5 Issues)
+- Summary: 7 snapshots checked; 1 orphaned (their volume or AMI is gone) and 4
+  older than 365 days. Snapshots that AMIs use, and those AWS Backup or Data
+  Lifecycle Manager manage, aren't counted.
+- Est. Savings: about $24 a month ($288 a year) if every item listed is fixed;
+  an estimate at list prices.
+- Impacted Accounts:
+  * 666666666666 (CUST)                    : 3 snapshots, up to 210 GiB
+  * 222222222222 (Network Services PRD)    : 2 snapshots, up to 276 GiB
+- Recommended Action: Confirm with the owners that nothing needs them, then
+  delete them; archive the ones that must be kept but are rarely restored, or
+  add them to the exceptions in settings.json.
+
+[ATTENTION] FINOPS SCAN 05 - EC2 INSTANCES STOPPED FOR A LONG TIME (1 Issue)
+- Summary: 1 stopped instance checked; 1 stopped for 30 days or more (the
+  longest for 118 days), still billed for their volumes and Elastic IPs.
+- Est. Savings: about $34 a month ($408 a year) if every item listed is fixed;
+  an estimate at list prices.
+- Impacted Accounts:
+  * 777777777777 (TU)    : 1 instance
+- Recommended Action: Ask each owner whether the instance is still needed;
+  back up what must be kept, then terminate the rest and release their Elastic
+  IPs.
+
+[ATTENTION] FINOPS SCAN 06 - IDLE EC2 INSTANCES (1 Issue)
+- Summary: 96 instances checked; 1 idle for 14 days (CPU at most 5% and
+  network at most 5 MB a day). 1 of them is of a type without a price in
+  settings.json (pricing ec2_hour), so its cost isn't included.
+- Est. Savings: not estimated: no item listed has a price in settings.json
+  (add one to its pricing section to see it here).
+- Impacted Accounts:
+  * 444444444444 (Directory_Services)    : 1 t3.large
+- Recommended Action: Ask each owner what the instance is for; stop or
+  terminate the ones nothing needs, or move them to a smaller instance type.
+
+[ATTENTION] FINOPS SCAN 07 - GP2 VOLUMES TO MOVE TO GP3 (6 Issues)
+- Summary: 7 volumes in use checked; 6 gp2 volumes (2,400 GiB) would cost less
+  as gp3, with the same or better performance.
+- Est. Savings: about $18 a month ($216 a year) if every item listed is fixed;
+  an estimate at list prices.
+- Impacted Accounts:
+  * 222222222222 (Network Services PRD)    : 6 volumes, 2,400 GiB
+- Recommended Action: Change each volume to gp3 with the IOPS and throughput
+  listed (Modify volume, or VolumeType in its template). It happens in place,
+  without downtime.
+
+--------------------------------------------------------------------------------
+4. SECURITY POSTURE
+--------------------------------------------------------------------------------
+
+[ATTENTION] SECURITY SCAN 01 - AWS WAF MANAGED RULE GROUPS (12 Issues)
+- Summary: 13 rule group versions in use checked, 9 OK; the nearest pinned
+  version expires in 45 days.
+- Finding: IMS_AWS_Accounts@tescoinsurance.com and
+  kunal.shrivastava@tescoinsurance.com are not subscribed, or not yet confirmed,
+  on AWS's managed rules topic (us-east-1) in 4 accounts. 4 pinned versions in 3
+  accounts have no DaysToExpiry alarm, or one that emails nobody. 2 versions
+  expire within 60 days.
+- Impacted Accounts:
+  * 222222222222 (Network Services PRD)    : AWS topic not subscribed
+                                             (IMS_AWS_Accounts@tescoinsurance.com
+                                             and
+                                             kunal.shrivastava@tescoinsurance.com);
+                                             no DaysToExpiry alarm in eu-west-1;
+                                             alarm topic pending confirmation in
+                                             us-east-1
+                                             (kunal.shrivastava@tescoinsurance.com)
+  * 333333333333 (Network Services TST)    : AWS topic not subscribed
+                                             (IMS_AWS_Accounts@tescoinsurance.com);
+                                             alarm in us-east-1 misses 2 pinned
+                                             versions; alarm topic not
+                                             subscribed in us-east-1
+                                             (IMS_AWS_Accounts@tescoinsurance.com);
+                                             AWS/AWSManagedRulesCommonRuleSet
+                                             Version_1.12 to move (45 days left)
+  * 555555555555 (Network Services PPE)    : AWS topic not subscribed
+                                             (IMS_AWS_Accounts@tescoinsurance.com
+                                             and
+                                             kunal.shrivastava@tescoinsurance.com);
+                                             no DaysToExpiry alarm in us-east-1
+  * 111111111111 (Security_Infra)          : AWS topic pending confirmation
+                                             (kunal.shrivastava@tescoinsurance.com)
+                                             (5 FMS policies);
+                                             AWS/AWSManagedRulesCommonRuleSet
+                                             Version_1.12 to move (45 days
+                                             left); AWS topic pending
+                                             confirmation
+- Recommended Action: Subscribe IMS_AWS_Accounts@tescoinsurance.com and
+  kunal.shrivastava@tescoinsurance.com to AWS's managed rules topic in us-east-1
+  in each account listed, then confirm every pending subscription within 48
+  hours (README Step 2). Create the DaysToExpiry alarm where one is missing,
+  with an alerts topic that emails IMS_AWS_Accounts@tescoinsurance.com and
+  kunal.shrivastava@tescoinsurance.com (README Step 3). Subscribe and confirm
+  IMS_AWS_Accounts@tescoinsurance.com and kunal.shrivastava@tescoinsurance.com
+  on the alarm topics listed (README Step 3a). Create the DaysToExpiry alarm
+  over every rule group where the existing alarms miss pinned versions (README
+  Step 3b). Move the pinned versions listed to a newer version (README Step 3d).
+
+[ATTENTION] SECURITY SCAN 02 - UNUSED IAM POLICIES (3 Issues)
+- Summary: 5 customer managed policies checked; 3 attached to nothing for 30
+  days or more.
+- Impacted Accounts:
+  * 666666666666 (CUST)    : 2: cust-s3-export-2023, cust-temp-migration
+  * 777777777777 (TU)      : 1: tu-old-deploy
+- Recommended Action: Check each policy with its owner, then delete it (IAM >
+  Policies, or the IaC that created it), or add the ones you keep on purpose to
+  the exceptions in settings.json.
+
+[ATTENTION] SECURITY SCAN 03 - S3 BLOCK PUBLIC ACCESS AND PUBLIC BUCKETS
+  (2 Issues)
+- Summary: 7 accounts checked; 6 have all four S3 Block Public Access settings
+  on, so none of their buckets can be public. 1 bucket is public now.
+- Impacted Accounts:
+  * 666666666666 (CUST)    : Block Public Access not fully on (BlockPublicAcls,
+                             IgnorePublicAcls, BlockPublicPolicy,
+                             RestrictPublicBuckets); public:
+                             cust-marketing-assets
+- Recommended Action: Turn on all four Block Public Access settings in each
+  account listed, unless a bucket there must be public; make the public buckets
+  private, or add the ones public on purpose to the exceptions in settings.json.
+
+[ATTENTION] SECURITY SCAN 04 - ROOT USER MFA AND ACCESS KEYS (1 Issue)
+- Summary: 7 accounts checked; 6 OK (root MFA on, or no root password; and no
+  root access keys).
+- Impacted Accounts:
+  * 777777777777 (TU)    : no root MFA
+- Recommended Action: Delete the root access keys, and give each root user
+  that has a password an MFA device (or delete the member accounts' root
+  credentials centrally).
+
+[ATTENTION] SECURITY SCAN 05 - SECURITY GROUPS OPEN TO THE INTERNET
+  (3 Issues | 1 New)
+- Summary: 4 security groups checked; 3 open to the internet on a sensitive
+  port, 1 of them in use. Most often: SSH 22 (2), FTP 21 (1), RDP 3389 (1).
+- Impacted Accounts:
+  * 777777777777 (TU)      : 2 groups (0 in use)
+  * 666666666666 (CUST)    : 1 group (1 in use)
+- Recommended Action: Limit each rule's source to the ranges that need it, or
+  remove it (use Session Manager instead of SSH or RDP); start with the groups
+  in use.
+
+[ATTENTION] SECURITY SCAN 06 - IAM USER ACCESS KEYS AND MFA (4 Issues)
+- Summary: 5 IAM users checked; 3 with old or unused access keys, or console
+  sign-in without MFA.
+- Impacted Accounts:
+  * 666666666666 (CUST)    : j.smith, svc-sftp-upload
+  * 777777777777 (TU)      : ci-deploy-old
+- Recommended Action: Rotate the old keys, deactivate the unused ones, and
+  turn on MFA for console users; move the users to IAM Identity Center where you
+  can.
+
+[ATTENTION] SECURITY SCAN 07 - EBS ENCRYPTION BY DEFAULT (2 Issues)
+- Summary: 14 account Regions checked; EBS encryption by default is on in 13.
+  2 volumes are not encrypted.
+- Impacted Accounts:
+  * 777777777777 (TU)    : off in eu-west-1; 2 unencrypted volumes
+- Recommended Action: Turn on EBS encryption by default in each Region listed;
+  plan to replace the unencrypted volumes with encrypted copies.
+
+--------------------------------------------------------------------------------
+5. FULL REPORT REFERENCE
+--------------------------------------------------------------------------------
+Every issue, with the totals per account and Region.
+These links open in any browser; no AWS account, console or sign-in is needed.
+They work until Fri 18 Dec 2026, 06:00 (UTC+05:30) at the latest; they are
+signed by the Lambda's own role, so they stop sooner if its temporary
+credentials expire first. Each report brings new links.
+
+Web page (the tables):
+https://state-bucket.s3.amazonaws.com/ops-monitor/reports/2026/12/11/060000-daily.html?response-content-disposition=inline&response-content-type=text%2Fhtml%3B%20charset%3Dutf-8&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIAEXAMPLEROLE0001%2F20261211%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261211T003000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEXAMPLExxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxEXAMPLEsessionTOKEN%3D%3D&X-Amz-Signature=5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c
+
+PDF report:
+https://state-bucket.s3.amazonaws.com/ops-monitor/reports/2026/12/11/060000-daily.pdf?response-content-disposition=inline&response-content-type=application%2Fpdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIAEXAMPLEROLE0001%2F20261211%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261211T003000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEXAMPLExxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxEXAMPLEsessionTOKEN%3D%3D&X-Amz-Signature=5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c
+
+Full text report:
+https://state-bucket.s3.amazonaws.com/ops-monitor/reports/2026/12/11/060000-daily.txt?response-content-disposition=inline&response-content-type=text%2Fplain%3B%20charset%3Dutf-8&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIAEXAMPLEROLE0001%2F20261211%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261211T003000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEXAMPLExxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxEXAMPLEsessionTOKEN%3D%3D&X-Amz-Signature=5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c5f1c
+
+S3 location (for the Ops Monitor team):
+s3://state-bucket/ops-monitor/reports/2026/12/11/060000-daily.txt
+
+--------------------------------------------------------------------------------
+6. DETAILS: EVERY ISSUE, SCAN BY SCAN (WITH THE WAF REPORT)
+--------------------------------------------------------------------------------
+
+────────────────────────────────────────
+⚠️ BAU SCAN 01 - AWS BACKUP JOBS: 2 issues (2 new)
+162 backup jobs of the last 24 hours checked, 160 OK; 1 expired, 1 failed
+
+222222222222 Network Services PRD · eu-west-1
+  • [NEW] FAILED: RDS claims-db, created 2026-12-10 21:30 UTC. Access denied to the KMS
+    key.
+
+444444444444 Directory_Services · eu-west-1
+  • [NEW] EXPIRED: EC2 dc-02, created 2026-12-10 16:30 UTC.
+
+How to fix: Open the job in AWS Backup > Jobs to see why. EXPIRED means it didn't start or
+finish within the backup window; FAILED and PARTIAL show the reason in the job's status
+message. Start an on-demand backup if the resource needs one now.
+
+────────────────────────────────────────
+⚠️ BAU SCAN 02 - PATCHING: 22 issues
+96 instances checked, 74 OK; 2 not managed by Systems Manager
+
+222222222222 Network Services PRD · eu-west-1
+  • i-222000 (netw000, Windows): not installed: 2 Critical, 3 Security patch(es).
+  • i-222001 (netw001, Linux): not installed: 2 Critical, 3 Security patch(es).
+  • i-222002 (netw002, Linux): not installed: 2 Critical, 3 Security patch(es).
+  • i-222003 (netw003, Windows): not installed: 2 Critical, 3 Security patch(es).
+  • i-222004 (netw004, Linux): not installed: 2 Critical, 3 Security patch(es).
+  • i-222005 (netw005, Linux): not installed: 2 Critical, 3 Security patch(es).
+
+444444444444 Directory_Services · eu-west-1
+  • i-444000 (dire000, Windows): not installed: 2 Critical, 3 Security patch(es).
+  • i-dir-test (dc-test-01): running, but not managed by Systems Manager, so no patch
+    policy can patch it.
+
+666666666666 CUST · eu-west-1
+  • i-666000 (cust000, Windows): not installed: 2 Critical, 3 Security patch(es).
+  • i-666001 (cust001, Linux): not installed: 2 Critical, 3 Security patch(es).
+  • i-666002 (cust002, Linux): not installed: 2 Critical, 3 Security patch(es).
+  • i-666003 (cust003, Windows): not installed: 2 Critical, 3 Security patch(es).
+  • i-666004 (cust004, Linux): not installed: 2 Critical, 3 Security patch(es).
+  • i-666005 (cust005, Linux): not installed: 2 Critical, 3 Security patch(es).
+  • i-666006 (cust006, Windows): not installed: 2 Critical, 3 Security patch(es).
+  • i-666007 (cust007, Linux): not installed: 2 Critical, 3 Security patch(es).
+  • i-666008 (cust008, Linux): not installed: 2 Critical, 3 Security patch(es).
+  • i-cust-legacy (legacy-ftp): running, but not managed by Systems Manager, so no patch
+    policy can patch it.
+
+777777777777 TU · eu-west-1
+  • i-777000 (tu000, Windows): not installed: 2 Critical, 3 Security patch(es).
+  • i-777001 (tu001, Linux): not installed: 2 Critical, 3 Security patch(es).
+  • i-777002 (tu002, Linux): not installed: 2 Critical, 3 Security patch(es).
+  • i-777003 (tu003, Windows): not installed: 2 Critical, 3 Security patch(es).
+
+How to fix: Check that each node is in a patch policy target and that its last scan or
+install is recent. "No patch data" means Patch Manager never scanned it. Unmanaged
+instances need the SSM Agent and an instance profile that allows Systems Manager.
+
+────────────────────────────────────────
+⚠️ FINOPS SCAN 01 - UNATTACHED EBS VOLUMES: 6 issues (1 new)
+14 EBS volumes checked, 8 OK; 2,550 GiB unattached, about $251 a month
+
+444444444444 Directory_Services · eu-west-1
+  • vol-0dir01 (old-dc-data): 200 GiB gp3, not attached, created 2026-10-27 (45 days ago),
+    about $16 a month.
+
+666666666666 CUST · eu-west-1
+  • [NEW] vol-0cu99: 1000 GiB gp2, not attached, created 2026-12-03 (8 days ago), about
+    $100 a month.
+  • vol-0cu00: 500 GiB gp2, not attached, created 2026-09-12 (90 days ago), about $50 a
+    month.
+  • vol-0cu01: 500 GiB gp2, not attached, created 2026-09-12 (90 days ago), about $50 a
+    month.
+  • vol-0cu02: 250 GiB gp2, not attached, created 2026-09-12 (90 days ago), about $25 a
+    month.
+  • vol-0cu03: 100 GiB gp2, not attached, created 2026-09-12 (90 days ago), about $10 a
+    month.
+
+How to fix: Attach the volume if it's still needed. If not, take a snapshot if the data
+must be kept, then delete the volume. To keep one on purpose, add an exception with a
+reason to settings.json.
+
+────────────────────────────────────────
+⚠️ FINOPS SCAN 02 - LOG GROUPS THAT NEVER EXPIRE: 29 issues
+32 log groups checked, 1 OK; 31 never expire, 195.0 GiB
+
+222222222222 Network Services PRD · eu-west-1
+  • /aws/lambda/claims-api: never expires, 38.0 GiB stored.
+  • /ecs/quote-engine: never expires, 12.0 GiB stored.
+
+666666666666 CUST · us-east-1
+  • /app/cust-10: never expires, 3.3 GiB stored.
+  • /app/cust-11: never expires, 3.7 GiB stored.
+  • /app/cust-12: never expires, 4.0 GiB stored.
+  • /app/cust-13: never expires, 4.3 GiB stored.
+  • /app/cust-14: never expires, 4.7 GiB stored.
+  • /app/cust-15: never expires, 5.0 GiB stored.
+  • /app/cust-16: never expires, 5.3 GiB stored.
+  • /app/cust-17: never expires, 5.7 GiB stored.
+  • /app/cust-18: never expires, 6.0 GiB stored.
+  • /app/cust-19: never expires, 6.3 GiB stored.
+  • /app/cust-20: never expires, 6.7 GiB stored.
+  • /app/cust-21: never expires, 7.0 GiB stored.
+  • /app/cust-22: never expires, 7.3 GiB stored.
+  • /app/cust-23: never expires, 7.7 GiB stored.
+  • /app/cust-24: never expires, 8.0 GiB stored.
+  • /app/cust-25: never expires, 8.3 GiB stored.
+  • /app/cust-26: never expires, 8.7 GiB stored.
+  • /app/cust-27: never expires, 9.0 GiB stored.
+  • /app/cust-28: never expires, 9.3 GiB stored.
+  • /app/cust-29: never expires, 9.7 GiB stored.
+  • /app/cust-3: never expires, 1.0 GiB stored.
+  • /app/cust-4: never expires, 1.3 GiB stored.
+  • /app/cust-5: never expires, 1.7 GiB stored.
+  • /app/cust-6: never expires, 2.0 GiB stored.
+  • /app/cust-7: never expires, 2.3 GiB stored.
+  • /app/cust-8: never expires, 2.7 GiB stored.
+  • /app/cust-9: never expires, 3.0 GiB stored.
+
+How to fix: Set a retention period on the log group: RetentionInDays in its CloudFormation
+template, or Actions > Edit retention setting in the CloudWatch console. Choose what your
+logging policy requires.
+
+────────────────────────────────────────
+⚠️ FINOPS SCAN 03 - UNASSOCIATED ELASTIC IPS: 1 issue; 1 resolved since the last report
+3 Elastic IP addresses checked, 2 OK; 1 not associated
+
+666666666666 CUST · eu-west-1
+  • 54.72.10.11: allocated but not associated with anything, about $3.65 a month.
+
+How to fix: Release the address (EC2 > Elastic IPs > Actions > Release Elastic IP
+addresses) if nothing needs it. If it must be kept, for example because a partner
+allow-lists it, add an exception with a reason to settings.json.
+
+Resolved since the last report (1)
+  • 666666666666 CUST, eu-west-1: 54.72.10.12: allocated but not associated with anything,
+    about $3.65 a month.
+
+────────────────────────────────────────
+⚠️ FINOPS SCAN 04 - ORPHANED AND OLD EBS SNAPSHOTS: 5 issues
+7 EBS snapshots checked, 2 OK; 1 orphaned, 4 older than 365 days
+
+222222222222 Network Services PRD · eu-west-1
+  • snap-0orphan1: its volume vol-0deleted no longer exists; 96 GiB, created 2026-08-13
+    (120 days ago), up to about $4.80 a month.
+  • snap-0pre-migration: older than 365 days; 180 GiB, created 2025-06-19 (540 days ago),
+    up to about $9.00 a month.
+
+666666666666 CUST · eu-west-1
+  • snap-0cust0: older than 365 days; 60 GiB, created 2025-11-06 (400 days ago), up to
+    about $3.00 a month.
+  • snap-0cust1: older than 365 days; 70 GiB, created 2025-11-05 (401 days ago), up to
+    about $3.50 a month.
+  • snap-0cust2: older than 365 days; 80 GiB, created 2025-11-04 (402 days ago), up to
+    about $4.00 a month.
+
+How to fix: Check that nothing needs the snapshot (a restore point the business must keep,
+a copy for another Region), then delete it (EC2 > Snapshots > Actions > Delete snapshot).
+Move snapshots you must keep but rarely restore to the archive tier, or add them to the
+exceptions in settings.json with a reason.
+
+────────────────────────────────────────
+⚠️ FINOPS SCAN 05 - LONG-STOPPED EC2 INSTANCES: 1 issue
+1 stopped instance checked, 0 OK; 1 stopped for 30 days or more
+
+777777777777 TU · eu-west-1
+  • i-tu-old (tu-batch-old), m5.xlarge: stopped since 2026-08-14 (118 days); still billed
+    for 1 volume, 300 GiB and 1 Elastic IP, about $33.65 a month.
+
+How to fix: Ask the owner whether the instance is still needed. If not, create an AMI or a
+snapshot of the data that must be kept, then terminate it and release its Elastic IPs. To
+keep one on purpose, add an exception with a reason to settings.json.
+
+────────────────────────────────────────
+⚠️ FINOPS SCAN 06 - IDLE EC2 INSTANCES: 1 issue
+96 running instances checked, 95 OK; 1 idle (1 of a type without a price in settings.json)
+
+444444444444 Directory_Services · eu-west-1
+  • i-dir-test (dc-test-01), t3.large: idle for 14 days: CPU at most 0.8% a day, network
+    at most 0.7 MB a day; no price for t3.large in settings.json.
+
+How to fix: Ask the owner what the instance is for. Stop or terminate it if nothing needs
+it, or move it to a smaller instance type. To keep one on purpose, add an exception with a
+reason to settings.json.
+
+────────────────────────────────────────
+⚠️ FINOPS SCAN 07 - GP2 VOLUMES TO MOVE TO GP3: 6 issues
+7 volumes in use checked, 1 OK; 6 gp2, 6 worth moving to gp3
+
+222222222222 Network Services PRD · eu-west-1
+  • vol-0prd00: 400 GiB gp2; as gp3 with 3,000 IOPS and 250 MiB/s it would cost about
+    $3.00 a month less.
+  • vol-0prd01: 400 GiB gp2; as gp3 with 3,000 IOPS and 250 MiB/s it would cost about
+    $3.00 a month less.
+  • vol-0prd02: 400 GiB gp2; as gp3 with 3,000 IOPS and 250 MiB/s it would cost about
+    $3.00 a month less.
+  • vol-0prd03: 400 GiB gp2; as gp3 with 3,000 IOPS and 250 MiB/s it would cost about
+    $3.00 a month less.
+  • vol-0prd04: 400 GiB gp2; as gp3 with 3,000 IOPS and 250 MiB/s it would cost about
+    $3.00 a month less.
+  • vol-0prd05: 400 GiB gp2; as gp3 with 3,000 IOPS and 250 MiB/s it would cost about
+    $3.00 a month less.
+
+How to fix: Change the volume type to gp3 (EC2 > Volumes > Actions > Modify volume, or
+VolumeType in its CloudFormation template), with the IOPS and throughput given. The change
+happens in place, with no downtime.
+
+────────────────────────────────────────
+⚠️ SECURITY SCAN 01 - AWS WAF MANAGED RULE GROUPS: 12 issues
+13 rule group versions in use checked, 9 OK; 1 pinned scheduled to expire; nearest expiry
+45 days
+
+Waf report
+
+Waf ACL accounts: 222222222222 (Network Services PRD), 333333333333 (Network Services
+    TST), 555555555555 (Network Services PPE)
+Sec pol accounts: 111111111111 (Security_Infra)
+
+Account 222222222222 (Network Services PRD) analysis
+Total acls: 3
+Total rulegrps: 8
+Total rulegrps with no version : 2
+Total rulegrps with def version: 3 , min days of expiry : none, the default version
+    never expires
+Total rulegrps with pin version: 3 min days of expiry : 90
+    (AWS/AWSManagedRulesSQLiRuleSet Version_2.0, eu-west-1, web ACL ims-prod-alb; not
+    scheduled to expire yet)
+Does account has AWS topic with subscription with mailids
+    IMS_AWS_Accounts@tescoinsurance.com and kunal.shrivastava@tescoinsurance.com: no,
+    neither subscribed
+Does daysofexpiry alarm exists with subscription with mailids
+    IMS_AWS_Accounts@tescoinsurance.com and kunal.shrivastava@tescoinsurance.com: no.
+    eu-west-1: no alarm for 1 pinned version; us-east-1: waf-managed-rule-days-to-expiry
+    (every rule group), topic waf-managed-rule-expiry-alerts:
+    IMS_AWS_Accounts@tescoinsurance.com confirmed, kunal.shrivastava@tescoinsurance.com
+    waiting for confirmation
+
+Action needed
+1. Subscribe IMS_AWS_Accounts@tescoinsurance.com and
+    kunal.shrivastava@tescoinsurance.com to AWS's managed rules topic in us-east-1, then
+    confirm each (README Step 2).
+2. Create the DaysToExpiry alarm in eu-west-1, with an alerts topic that emails
+    IMS_AWS_Accounts@tescoinsurance.com and kunal.shrivastava@tescoinsurance.com (README
+    Step 3).
+3. Confirm the pending subscription of kunal.shrivastava@tescoinsurance.com to the
+    alarm topic waf-managed-rule-expiry-alerts in us-east-1: paste the link from the
+    confirmation email in SNS > Subscriptions (README Step 3a). SNS deletes a subscription
+    that isn't confirmed within 48 hours.
+
+Account 333333333333 (Network Services TST) analysis
+Total acls: 2
+Total rulegrps: 4
+Total rulegrps with no version : 0
+Total rulegrps with def version: 1 , min days of expiry : none, the default version
+    never expires
+Total rulegrps with pin version: 3 min days of expiry : 45
+    (AWS/AWSManagedRulesCommonRuleSet Version_1.12, CLOUDFRONT, web ACL tst-webapp;
+    scheduled to expire)
+Does account has AWS topic with subscription with mailids
+    IMS_AWS_Accounts@tescoinsurance.com and kunal.shrivastava@tescoinsurance.com: no,
+    IMS_AWS_Accounts@tescoinsurance.com not subscribed;
+    kunal.shrivastava@tescoinsurance.com confirmed
+Does daysofexpiry alarm exists with subscription with mailids
+    IMS_AWS_Accounts@tescoinsurance.com and kunal.shrivastava@tescoinsurance.com: no.
+    us-east-1: waf-AWSManagedRulesCommonRuleSet-Version_1.5-DaysToExpiry (only
+    AWSManagedRulesAdminProtectionRuleSet Version_1.1), topic
+    waf-managed-rule-version-expiry: IMS_AWS_Accounts@tescoinsurance.com not subscribed,
+    kunal.shrivastava@tescoinsurance.com confirmed
+
+Action needed
+1. Subscribe IMS_AWS_Accounts@tescoinsurance.com to AWS's managed rules topic in
+    us-east-1, then confirm it (README Step 2).
+2. Create the DaysToExpiry alarm over every rule group in us-east-1 (README Step 3b):
+    2 pinned versions there have no alarm, such as AWS/AWSManagedRulesBotControlRuleSet
+    Version_8.0. Then delete the alarms that watch only some rule groups (README Step 3c).
+3. Subscribe IMS_AWS_Accounts@tescoinsurance.com to the alarm topic
+    waf-managed-rule-version-expiry in us-east-1, then confirm it (README Step 3a).
+4. Move AWS/AWSManagedRulesCommonRuleSet Version_1.12 (CLOUDFRONT, 45 days left) to a
+    newer version in web ACL tst-webapp (us-east-1) (README Step 3d).
+
+Account 555555555555 (Network Services PPE) analysis
+Total acls: 1
+Total rulegrps: 3
+Total rulegrps with no version : 1
+Total rulegrps with def version: 1 , min days of expiry : none, the default version
+    never expires
+Total rulegrps with pin version: 1 min days of expiry : 90
+    (AWS/AWSManagedRulesBotControlRuleSet Version_8.0, CLOUDFRONT, web ACL
+    FMManagedWebACLV2-tescoinsurance-ppe-1782730362570; not scheduled to expire yet)
+Does account has AWS topic with subscription with mailids
+    IMS_AWS_Accounts@tescoinsurance.com and kunal.shrivastava@tescoinsurance.com: no,
+    neither subscribed
+Does daysofexpiry alarm exists with subscription with mailids
+    IMS_AWS_Accounts@tescoinsurance.com and kunal.shrivastava@tescoinsurance.com: no.
+    us-east-1: no alarm for 1 pinned version
+
+Action needed
+1. Subscribe IMS_AWS_Accounts@tescoinsurance.com and
+    kunal.shrivastava@tescoinsurance.com to AWS's managed rules topic in us-east-1, then
+    confirm each (README Step 2).
+2. Create the DaysToExpiry alarm in us-east-1, with an alerts topic that emails
+    IMS_AWS_Accounts@tescoinsurance.com and kunal.shrivastava@tescoinsurance.com (README
+    Step 3).
+
+Account 111111111111 (Security_Infra) analysis
+Total acls: 0
+Total sec pols: 5 (1 in eu-west-1, 4 in us-east-1)
+Total rulegrps: 14 (0 in web ACLs, 14 in sec pols)
+Total rulegrps with no version : 3
+Total rulegrps with def version: 7 , min days of expiry : none, the default version
+    never expires
+Total rulegrps with pin version: 4 min days of expiry : 45
+    (AWS/AWSManagedRulesCommonRuleSet Version_1.12, CLOUDFRONT, sec pol api-prd; scheduled
+    to expire)
+Does account has AWS topic with subscription with mailids
+    IMS_AWS_Accounts@tescoinsurance.com and kunal.shrivastava@tescoinsurance.com: no,
+    IMS_AWS_Accounts@tescoinsurance.com confirmed; kunal.shrivastava@tescoinsurance.com
+    waiting for confirmation
+Does daysofexpiry alarm exists with subscription with mailids
+    IMS_AWS_Accounts@tescoinsurance.com and kunal.shrivastava@tescoinsurance.com: not
+    needed, no pinned version in a web ACL here; the sec pols' pinned versions are watched
+    by the alarms in the accounts that use them
+
+Action needed
+1. Confirm the pending subscription of kunal.shrivastava@tescoinsurance.com to AWS's
+    managed rules topic in us-east-1: paste the link from the confirmation email in SNS >
+    Subscriptions (README Step 2). SNS deletes a subscription that isn't confirmed within
+    48 hours.
+2. Move AWS/AWSManagedRulesCommonRuleSet Version_1.12 (CLOUDFRONT, 45 days left) to a
+    newer version in sec pol api-prd (us-east-1) (README Step 3d).
+
+111111111111 Security_Infra
+  • Firewall Manager policy api-prd (us-east-1) pins AWS/AWSManagedRulesCommonRuleSet
+    Version_1.12, which expires in 45 days. Change the version in the policy, then update
+    its IaC.
+  • The email subscription for kunal.shrivastava@tescoinsurance.com to
+    arn:aws:sns:us-east-1:248400274283:aws-managed-waf-rule-notifications (used by 5 rule
+    group(s) in 5 Firewall Manager policies) is not confirmed yet.
+      Rule groups: AWSManagedRulesAdminProtectionRuleSet,
+      AWSManagedRulesBotControlRuleSet, AWSManagedRulesCommonRuleSet,
+      AWSManagedRulesKnownBadInputsRuleSet, AWSManagedRulesSQLiRuleSet
+      Firewall Manager policies: api-prd, ims-prod-web-waf-fms-policy, tescoinsurance-ppe,
+      tescoinsurance-prd, tescoinsurance-tst
+
+222222222222 Network Services PRD · eu-west-1
+  • No DaysToExpiry alarm for AWS/AWSManagedRulesSQLiRuleSet Version_2.0 (REGIONAL).
+    Create one on its DaysToExpiry metric, with an SNS topic that emails your team.
+
+222222222222 Network Services PRD · us-east-1
+  • No email subscription for IMS_AWS_Accounts@tescoinsurance.com to AWS's managed rules
+    topic in this account, which uses versioned rule groups. Subscribe it in us-east-1 and
+    confirm it.
+  • No email subscription for kunal.shrivastava@tescoinsurance.com to AWS's managed rules
+    topic in this account, which uses versioned rule groups. Subscribe it in us-east-1 and
+    confirm it.
+
+333333333333 Network Services TST · us-east-1
+  • AWS/AWSManagedRulesCommonRuleSet Version_1.12 (CLOUDFRONT) expires in 45 days. Pinned
+    by: tst-webapp. Move pinned web ACLs to a newer version (Firewall Manager web ACLs: in
+    the Firewall Manager policy).
+  • No DaysToExpiry alarm for AWS/AWSManagedRulesBotControlRuleSet Version_8.0
+    (CLOUDFRONT). Create one on its DaysToExpiry metric, with an SNS topic that emails
+    your team.
+  • No DaysToExpiry alarm for AWS/AWSManagedRulesCommonRuleSet Version_1.12 (CLOUDFRONT).
+    Create one on its DaysToExpiry metric, with an SNS topic that emails your team.
+  • No email subscription for IMS_AWS_Accounts@tescoinsurance.com to AWS's managed rules
+    topic in this account, which uses versioned rule groups. Subscribe it in us-east-1 and
+    confirm it.
+
+555555555555 Network Services PPE · us-east-1
+  • No DaysToExpiry alarm for AWS/AWSManagedRulesBotControlRuleSet Version_8.0
+    (CLOUDFRONT). Create one on its DaysToExpiry metric, with an SNS topic that emails
+    your team.
+  • No email subscription for IMS_AWS_Accounts@tescoinsurance.com to AWS's managed rules
+    topic in this account, which uses versioned rule groups. Subscribe it in us-east-1 and
+    confirm it.
+  • No email subscription for kunal.shrivastava@tescoinsurance.com to AWS's managed rules
+    topic in this account, which uses versioned rule groups. Subscribe it in us-east-1 and
+    confirm it.
+
+How to fix: Each line says what to change. Alarms: in the account and Region named, create
+a CloudWatch alarm on the version's DaysToExpiry metric, with an SNS topic that emails
+your team, and confirm the email. Subscriptions: subscribe the address in the SNS console
+in that Region and confirm it.
+
+────────────────────────────────────────
+⚠️ SECURITY SCAN 02 - UNUSED IAM POLICIES: 3 issues
+5 customer managed policies checked, 2 OK
+
+666666666666 CUST · global
+  • cust-s3-export-2023: attached to nothing and not used as a permissions boundary
+    (created 2025-01-10).
+  • cust-temp-migration: attached to nothing and not used as a permissions boundary
+    (created 2026-03-26).
+
+777777777777 TU · global
+  • tu-old-deploy: attached to nothing and not used as a permissions boundary (created
+    2024-06-24).
+
+How to fix: Check with the policy's owner, then delete it (IAM > Policies), or through the
+IaC that created it. To keep one on purpose, add an exception with a reason to
+settings.json.
+
+────────────────────────────────────────
+⚠️ SECURITY SCAN 03 - S3 PUBLIC ACCESS: 2 issues
+2 S3 buckets checked, 1 OK; all four Block Public Access settings on in 6 of 7 accounts; 1
+public
+
+666666666666 CUST · global
+  • Bucket cust-marketing-assets (eu-west-1) is public through its bucket policy.
+  • S3 Block Public Access isn't fully on for the account: BlockPublicAcls,
+    IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets are off, so buckets can be
+    made public.
+
+How to fix: Turn on all four S3 Block Public Access settings for the account (S3 > Block
+Public Access settings for this account), unless a bucket must be public. For a public
+bucket, remove the policy statement or ACL grant that makes it public, or serve it through
+CloudFront with origin access control.
+
+────────────────────────────────────────
+⚠️ SECURITY SCAN 04 - ROOT USER: 1 issue
+7 accounts checked, 6 OK; root MFA on in 0, no root password in 6
+
+777777777777 TU · global
+  • The root user has a password but no MFA device.
+
+How to fix: Delete the root user's access keys (sign in as root: Security credentials).
+Give a root user that has a password an MFA device, or, with centralized root access in
+AWS Organizations, delete the member account's root credentials from the management
+account.
+
+────────────────────────────────────────
+⚠️ SECURITY SCAN 05 - OPEN SECURITY GROUPS: 3 issues (1 new)
+4 security groups checked, 1 OK; 3 open to the internet on a sensitive port
+
+666666666666 CUST · eu-west-1
+  • sg-0cust22 (legacy-ftp-admin, vpc-0cust): open to 0.0.0.0/0 on FTP 21, SSH 22; used by
+    1 network interface.
+
+777777777777 TU · eu-west-1
+  • [NEW] sg-0ssh (bastion-temp, vpc-0tu): open to 0.0.0.0/0 on SSH 22; not used by
+    anything yet.
+  • sg-0rdp (rdp-temp, vpc-0tu): open to 0.0.0.0/0 on RDP 3389; not used by anything yet.
+
+How to fix: Limit the rule's source to the addresses that need it (your VPN or office
+ranges), or remove it and use Systems Manager Session Manager instead of SSH or RDP. To
+keep one on purpose, add an exception with a reason to settings.json.
+
+────────────────────────────────────────
+⚠️ SECURITY SCAN 06 - IAM USER CREDENTIALS: 4 issues
+5 IAM users checked, 2 OK; 3 with old or unused keys, or console sign-in without MFA
+
+666666666666 CUST · global
+  • j.smith: signs in to the console with a password, without MFA.
+  • svc-sftp-upload: access key 1 is 410 days old (rotate keys at least every 90 days).
+
+777777777777 TU · global
+  • ci-deploy-old: access key 1 is 300 days old (rotate keys at least every 90 days).
+  • ci-deploy-old: access key 1 never used; deactivate it.
+
+How to fix: Rotate access keys older than the limit, deactivate and then delete the ones
+nobody uses, and give every user who signs in to the console an MFA device. Better still,
+replace IAM users with IAM Identity Center and roles. To keep one on purpose, add an
+exception with a reason to settings.json.
+
+────────────────────────────────────────
+⚠️ SECURITY SCAN 07 - EBS ENCRYPTION: 2 issues
+14 Regions checked, 13 OK; encryption by default off in 1; 2 unencrypted volumes
+
+777777777777 TU · eu-west-1
+  • 2 EBS volumes are not encrypted (400 GiB).
+      vol-0tu001, vol-0tu002
+  • EBS encryption by default is off in eu-west-1: new volumes can be created unencrypted.
+
+How to fix: Turn on EBS encryption by default in each Region listed (EC2 > Settings > EBS
+encryption). It only affects new volumes: to encrypt an existing one, copy a snapshot of
+it with encryption and create a new volume from the copy.
+
+--------------------------------------------------------------------------------
+ABOUT THIS REPORT
+  Report: The daily report (BAU, FinOps and Security) ("daily" in settings.json).
+  Sent to: kunal.shrivastava@tescoinsurance.com (confirmed)
+  Links: S3 pre-signed URLs (the bucket stays private), valid until Fri 18 Dec 2026, 06:00 (UTC+05:30) at the latest, or sooner if the Lambda role's credentials expire first.
+  Full report: s3://state-bucket/ops-monitor/reports/2026/12/11/060000-daily.txt
+  Change the recipients, schedules, checks, thresholds, prices and exceptions in Git: lambda/settings.json in cloudformation/production/security-Infra/us-east-1/ops-monitor. The LLD and Maintenance Guide explains each setting.
+  Logs: CloudWatch Logs > /aws/lambda/ops-monitor.
+================================================================================

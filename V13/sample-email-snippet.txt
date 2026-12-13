@@ -1,0 +1,45 @@
+================================================================================
+AWS OPERATIONS MONITOR SUMMARY
+================================================================================
+Report      : Ops Monitor: the daily report (BAU, FinOps and Security)
+Report Date : 2026-12-11 06:00 (UTC+05:30)
+Scope       : 7 AWS Accounts | 2 Regions (eu-west-1, us-east-1)
+Total Alerts: 100 Issues Requiring Attention (4 New)
+Resolved    : 1 since the last report
+Full Report : web page and PDF, open in any browser without AWS sign-in: links
+              in section 5 (FULL REPORT REFERENCE).
+
+[... sections 1 to 4: executive summary, BAU, FinOps, Security ...]
+
+--------------------------------------------------------------------------------
+5. FULL REPORT REFERENCE
+--------------------------------------------------------------------------------
+Every issue, with the totals per account and Region.
+These links open in any browser; no AWS account, console or sign-in is needed.
+They work until Fri 18 Dec 2026, 06:00 (UTC+05:30) at the latest; they are
+signed by the Lambda's own role, so they stop sooner if its temporary
+credentials expire first. Each report brings new links.
+
+Web page (the tables):
+https://state-bucket.s3.amazonaws.com/ops-monitor/reports/2026/12/11/060000-daily.html?response-content-disposition=inline&...&X-Amz-Credential=ASIAEXAMPLEROLE0001%2F20261211%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261211T003000Z&X-Amz-Expires=604800&X-Amz-Security-Token=...&X-Amz-Signature=...
+
+PDF report:
+https://state-bucket.s3.amazonaws.com/ops-monitor/reports/2026/12/11/060000-daily.pdf?response-content-disposition=inline&...&X-Amz-Credential=ASIAEXAMPLEROLE0001%2F20261211%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261211T003000Z&X-Amz-Expires=604800&X-Amz-Security-Token=...&X-Amz-Signature=...
+
+Full text report:
+https://state-bucket.s3.amazonaws.com/ops-monitor/reports/2026/12/11/060000-daily.txt?response-content-disposition=inline&...&X-Amz-Credential=ASIAEXAMPLEROLE0001%2F20261211%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261211T003000Z&X-Amz-Expires=604800&X-Amz-Security-Token=...&X-Amz-Signature=...
+
+S3 location (for the Ops Monitor team):
+s3://state-bucket/ops-monitor/reports/2026/12/11/060000-daily.txt
+
+[... section 6: every issue, scan by scan ...]
+
+--------------------------------------------------------------------------------
+ABOUT THIS REPORT
+  Report: The daily report (BAU, FinOps and Security) ("daily" in settings.json).
+  Sent to: kunal.shrivastava@tescoinsurance.com (confirmed)
+  Links: S3 pre-signed URLs (the bucket stays private), valid until Fri 18 Dec 2026, 06:00 (UTC+05:30) at the latest, or sooner if the Lambda role's credentials expire first.
+  Full report: s3://state-bucket/ops-monitor/reports/2026/12/11/060000-daily.txt
+  Change the recipients, schedules, checks, thresholds, prices and exceptions in Git: lambda/settings.json in cloudformation/production/security-Infra/us-east-1/ops-monitor. The LLD and Maintenance Guide explains each setting.
+  Logs: CloudWatch Logs > /aws/lambda/ops-monitor.
+================================================================================
