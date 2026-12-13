@@ -1,0 +1,214 @@
+{
+  "_about": "ops-monitor settings: the reports (who gets which report, and when), the prices behind the savings estimates, and each check's settings. Keys that start with _ are notes for people. Change this file in Git and deploy it with the code. The LLD and Maintenance Guide explains every setting.",
+  "reports": {
+    "_about": "Each report: what it covers and who gets it. categories runs every switched-on check of those categories (BAU, FinOps, Security); check_ids runs those checks only (their IDs, or a short name such as \"waf\"); a report with both runs both. emails are the recipients (NOTIFY_EMAIL = the stack's NotifyEmail addresses). schedule is for the hourly dispatcher. A report compares with its own last run unless state names another report. enabled false keeps a report off the schedule (it can still run on demand by name). The older field names checks and recipients still work.",
+    "daily": {
+      "title": "Ops Monitor",
+      "description": "the daily report (BAU, FinOps and Security)",
+      "categories": ["BAU", "FinOps", "Security"],
+      "emails": [
+        "avinash.sharma@tescoinsurance.com",
+        "kunal.shrivastava@tescoinsurance.com",
+        "shantanu.somwanshi@tescoinsurance.com",
+        "raju.kutakole@tescoinsurance.com",
+        "krishna.kumar@tescoinsurance.com",
+        "pawan.saini@tescoinsurance.com",
+        "chaitanya.sumant@tescoinsurance.com",
+        "chetan.hegde@tescoinsurance.com"
+      ],
+      "_note": "The stack's daily schedule sends this report ({\"source\": \"daily\"}) at the time in its ScheduleExpression, to these addresses (the stack's NotifyEmail isn't used for it; add \"NOTIFY_EMAIL\" to the list to include those addresses too). It has no schedule here, so the dispatcher never sends it a second time."
+    },
+    "on-demand": {
+      "title": "Ops Monitor",
+      "description": "a run started by hand (ops-monitor-run-now)",
+      "categories": ["BAU", "FinOps", "Security"],
+      "emails": ["kunal.shrivastava@tescoinsurance.com"],
+      "state": "daily",
+      "save_state": false,
+      "_note": "Goes to these emails only, never to the topic's other subscribers: while another subscriber's filter policy is missing or still taking effect (up to 15 minutes after it is set), the run sends nothing and says so. Compares with the daily report's last run and changes nothing for it. An event's \"emails\" replaces them for one run, and its \"categories\" or \"check_ids\" choose the checks, for example {\"source\": \"on-demand\", \"emails\": [\"me@example.com\"], \"check_ids\": [\"waf\"]}."
+    },
+    "waf_team": {
+      "title": "Ops Monitor - WAF",
+      "description": "the weekly WAF report for the WAF team",
+      "check_ids": ["waf"],
+      "emails": ["waf-team@example.com"],
+      "schedule": {
+        "every": "week",
+        "on": ["MON"],
+        "at": "07:00"
+      },
+      "enabled": false,
+      "_note": "The WAF check only, not the rest of Security."
+    },
+    "finops_team": {
+      "title": "Ops Monitor - FinOps",
+      "description": "the weekly FinOps report for the FinOps team",
+      "categories": ["FinOps"],
+      "emails": ["finops-team@example.com"],
+      "schedule": {
+        "every": "week",
+        "on": ["MON"],
+        "at": "07:30"
+      },
+      "enabled": false
+    },
+    "ops_team": {
+      "title": "Ops Monitor - BAU",
+      "description": "the BAU report for the operations team",
+      "categories": ["BAU"],
+      "emails": ["ops-team@example.com"],
+      "schedule": {
+        "every": "weekday",
+        "at": "08:00"
+      },
+      "enabled": false
+    },
+    "security_team": {
+      "title": "Ops Monitor - Security",
+      "description": "the weekly security posture report for the security team",
+      "categories": ["Security"],
+      "emails": ["security-team@example.com"],
+      "schedule": {
+        "every": "week",
+        "on": ["MON"],
+        "at": "08:00"
+      },
+      "enabled": false
+    },
+    "management": {
+      "title": "Ops Monitor - Monthly",
+      "description": "the monthly consolidated report for management and the client",
+      "categories": ["BAU", "FinOps", "Security"],
+      "emails": ["exec@example.com"],
+      "schedule": {
+        "every": "month",
+        "on": [1],
+        "at": "09:00"
+      },
+      "enabled": false
+    }
+  },
+  "scheduler": {
+    "_about": "The dispatcher: an EventBridge Scheduler schedule invokes the Lambda every interval_minutes with {\"source\": \"dispatcher\"} (the stack's extra schedule can be that tick, with its checks set to \"dispatcher\"). Each run sends the reports whose schedule falls in the last interval, once. Times are in the stack's ReportUtcOffset.",
+    "interval_minutes": 60
+  },
+  "report_links": {
+    "_about": "The email links to the report's copies in the state bucket with S3 pre-signed URLs: anyone with a link can open that file in a browser, with no AWS account or sign-in, until the link expires. The bucket stays private.",
+    "presigned_url_expiry_seconds": 604800,
+    "_expiry": "How long a link lives, in seconds: 604800 (7 days) is the most S3 accepts. A link also stops when the credentials that signed it expire. By default it is signed by the Lambda's execution role, whose temporary credentials come from the Lambda service: the role's maximum session duration doesn't limit them, and AWS doesn't promise how long they last (expect hours, not days), so links usually stop well before 7 days. Assuming another role from the Lambda doesn't help: role chaining caps a session at one hour.",
+    "signing_secret": "",
+    "_signing_secret": "Optional, for links that last their full time: the name or ARN of a Secrets Manager secret holding {\"access_key_id\": ..., \"secret_access_key\": ...} of an IAM user that can only s3:GetObject the report copies (STATE_PREFIX reports/*). A link signed with an IAM user's key lasts up to 7 days. The Lambda needs secretsmanager:GetSecretValue on it; rotate the key (Security Scan 06 flags keys older than 90 days). Empty: links are signed by the Lambda's role.",
+    "bucket_region": "",
+    "_bucket_region": "Optional: the state bucket's Region, which every link must name. Empty: S3 says (HeadBucket), else the Lambda's own Region."
+  },
+  "email": {
+    "_about": "How the email is laid out.",
+    "reading_font": "Aptos",
+    "_reading_font": "The font Outlook shows the email in: Aptos (Microsoft 365's default since 2024) or Calibri (older Outlook). The executive summary's tables are padded to line up in this font; in the other one their columns can be a few pixels apart."
+  },
+  "pricing": {
+    "_about": "Prices behind the FinOps savings estimates. Add a Region under regions to give it its own prices, for example {\"eu-west-1\": {\"ebs_gib_month\": {\"gp3\": 0.088}}}. ec2_hour: on-demand prices per instance type, for idle-ec2 (types without a price are reported without a saving).",
+    "basis": "USD list prices for us-east-1 (December 2026) from settings.json",
+    "ebs_gib_month": {
+      "gp3": 0.08,
+      "gp2": 0.1,
+      "io1": 0.125,
+      "io2": 0.125,
+      "st1": 0.045,
+      "sc1": 0.015,
+      "standard": 0.05
+    },
+    "gp3_iops_month": 0.005,
+    "gp3_mibps_month": 0.04,
+    "snapshot_gib_month": 0.05,
+    "snapshot_archive_gib_month": 0.0125,
+    "public_ipv4_hour": 0.005,
+    "logs_gib_month": 0.03,
+    "ec2_hour": {},
+    "regions": {}
+  },
+  "backup-jobs": {
+    "lookback_days": 8,
+    "states": ["FAILED", "EXPIRED", "ABORTED", "PARTIAL"],
+    "report_no_jobs": false,
+    "exceptions": []
+  },
+  "patch-compliance": {
+    "max_report_age_days": 7,
+    "report_missing": "critical-security",
+    "report_failed": true,
+    "report_pending_reboot": false,
+    "report_unmanaged": true,
+    "report_connection_lost": true,
+    "exceptions": []
+  },
+  "ebs-unattached": {
+    "min_age_days": 7,
+    "exceptions": []
+  },
+  "log-retention": {
+    "min_stored_gib": 1,
+    "target_retention_days": 30,
+    "_target_retention_days": "The retention standard for log groups, in days. The savings estimate is the storage cost of the data older than this in the log groups that never expire (each group's data taken as spread evenly since it was created), at pricing.logs_gib_month.",
+    "exceptions": []
+  },
+  "elastic-ips": {
+    "exceptions": []
+  },
+  "ebs-snapshots": {
+    "max_age_days": 365,
+    "orphan_min_age_days": 30,
+    "include_managed": false,
+    "exceptions": []
+  },
+  "stopped-ec2": {
+    "min_stopped_days": 30,
+    "exceptions": []
+  },
+  "idle-ec2": {
+    "lookback_days": 14,
+    "max_cpu_percent": 5,
+    "max_network_mb_per_day": 5,
+    "exceptions": []
+  },
+  "gp2-volumes": {
+    "min_monthly_saving": 1,
+    "exceptions": []
+  },
+  "waf-amr": {
+    "expiry_warn_days": 60,
+    "expiry_alarm_name": "waf-amr-DaysToExpiry",
+    "alerts_topic_name": "waf-amr-alerts",
+    "alert_regions": [],
+    "filter_mode": "none",
+    "auto_subscribe": false,
+    "alarm_mode": "member",
+    "fms_regions": ["us-east-1", "eu-west-1"],
+    "subscription_emails": ["IMS_AWS_Accounts@tescoinsurance.com"],
+    "exceptions": []
+  },
+  "iam-unused-policies": {
+    "min_age_days": 30,
+    "exceptions": []
+  },
+  "s3-public-access": {
+    "exceptions": []
+  },
+  "root-account": {
+    "exceptions": []
+  },
+  "open-security-groups": {
+    "only_in_use": false,
+    "exceptions": []
+  },
+  "iam-user-credentials": {
+    "max_key_age_days": 90,
+    "max_unused_days": 90,
+    "require_console_mfa": true,
+    "exceptions": []
+  },
+  "ebs-encryption": {
+    "report_unencrypted_volumes": true,
+    "exceptions": []
+  }
+}
