@@ -26,3 +26,61 @@ Total Alerts : 382 Issues Requiring Attention (8 New)
 
 1. "CloudFormation Stack using S3 as required", with the same inputs as before. Run it with deploy `no`, check that the change set shows only the Lambda function, then run it again with deploy `yes`.
 2. "ops-monitor-run-now" with email `yes`.
+
+
+
+
+
+Now the test for the new scan.
+
+I found a way to cover all of it. Release 2026-12-13.4 adds **FinOps Scan 08, "Low-hanging fruit: AWS savings recommendations"**. Once a run, it reads the same Cost Optimization Hub list that drives the console's Savings opportunities page. It doesn't repeat AWS's analysis.
+
+I ran it in the test setup against your CSV, and scan08-your-data.png shows the email part it produced. The total comes out at **$24,503 a month**. All six test suites pass (330 checks), and I've updated the LLD.
+
+**Why the existing scans missed it**
+
+They look for waste: unattached volumes, idle or stopped instances, gp2 volumes and log retention. Most of the $25K is a different kind of saving: rightsizing, Graviton, newer volume types and Savings Plans or reserved instances. AWS works those out from 14–32 days of usage and from billing data in the payer account.
+
+**What's in your CSV** (260 recommendations, $28,096 before AWS removes overlaps; the console's $25,361 is after)
+
+| Activity | Count | $/month | Effort |
+|---|---|---|---|
+| Buy a Compute Savings Plan (IMS payer account) | 1 | 9,272 | very low |
+| Rightsize EC2 instances | 43 | 6,138 | medium/high |
+| Rightsize EBS volumes (provisioned IOPS/throughput far above use) | 14 | 3,712 | low |
+| Move to Graviton | 35 | 3,684 | very high |
+| Move EBS volumes to a newer type (gp3 → gp3a) | 78 | 3,159 | low |
+| Delete unused volumes | 72 | 1,085 | low |
+| Buy RDS reserved instances (IMS payer account) | 4 | 1,008 | very low |
+
+**What the scan does**
+
+- **Grouping:** recommendations are grouped by activity, lowest effort first. Each group lists accounts (ID and name) with their resources and the saving.
+- **No double counting:** the 48 unattached volumes stay in FinOps Scan 01 and the 3 gp2 volumes in FinOps Scan 07.
+- **Estimate:** the total is AWS's own de-duplicated figure, less those 51 volumes, which gives $24,503.
+
+**The real low-hanging fruit**
+
+- **EBS rightsizing:** three FIN volumes are set to 30,000 IOPS and 4,000 MB/s and save $1,080 a month each. You can change this online, without a restart.
+- **gp3 → gp3a:** $3,159 a month, also low effort.
+
+**Be careful with the Savings Plan.** It's 3 years, all upfront, at $23.897 an hour. That works out to about **$628,000 paid upfront**. It's a finance decision, not a quick fix.
+
+**What it needs on the AWS side** (Scan 08 shows Unchecked with this reason until it's done; the other scans aren't affected)
+
+- **Access:** Cost Optimization Hub data for the whole organization can only be read from the management account (390403857119) or a delegated administrator. I recommend making Security_Infra (119810927880) the Cost Optimization Hub delegated administrator. That's an Organizations setting someone has to change from the management account.
+- **Permissions:** the ops-monitor Lambda's role needs `cost-optimization-hub:ListRecommendations` and `cost-optimization-hub:ListRecommendationSummaries`. You don't need to run the reader StackSet. If you'd rather read from the management account, set `source_account` in settings.json, but the reader StackSet doesn't reach that account.
+
+**Files** (under `cloudformation/production/security-Infra/us-east-1/ops-monitor/lambda/`)
+
+- `checks/aws_savings.py`: new
+- `checks/__init__.py`: lists it as FinOps Scan 08
+- `results.py`: adjusts the total for overlapping AWS recommendations
+- `report.py`: account rows can be sorted by saving
+- `settings.json`: new `aws-savings` section
+- Every other `.py` file: VERSION `2026-12-13.4` only, so replace the whole `lambda/` folder
+
+**Pipelines**
+
+1. "CloudFormation Stack using S3 as required", with the same inputs as last time (AWS_REGION `us-east-1`). Run it with deploy `no`, check that the change set shows only the Lambda function, then run with deploy `yes`.
+2. "ops-monitor-run-now" with checks `aws-savings` and email `yes`.
