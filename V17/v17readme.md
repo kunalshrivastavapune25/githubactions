@@ -1,19 +1,31 @@
-The Lambda doesn't check release dates or approval dates at all. What the console can't show is a RHEL patch's release date, and the Lambda doesn't need it. It works backwards from two things AWS does expose: the server's install schedule and the result of its last install.
+Release 14.7 is ready in `ops-monitor-lambda-folder-2026-12-16.7.zip`. Missing patches that are just waiting for the node's next scheduled install are no longer reported as problems.
 
-**The rule, for each server with missing patches**
-1. Find the server's install association in State Manager: the one whose Operation is Install. For sev-02 that's `InstallPatches-m8yaz`, with schedule `cron(0 4 ? * FRI *)`.
-2. Work out from the schedule when the last install was due: Fri 11 Dec 04:00 UTC. If that time was less than 6 hours ago, it uses the install before it instead, because that one may still be running.
-3. Check the server's last install run. It must have run at or after that time (sev-02's ran at 04:10 on 11 Dec) and ended Success.
-4. Check the patch state. No patch may be Failed.
+**What changes in the report**
+- **Waiting nodes are no longer issues.** A node whose last scheduled install ran and succeeded, with no patch failed, now shows its missing patches as waiting, with the next install date. For sev-02 it would say: "8 missing patch(es) wait for the scheduled install on Fri 18 Dec 04:00 UTC (PatchConfig=slow2; the last install, on 2026-12-11, succeeded)".
+- **New figure in the highlight:** the patching line now includes "N waiting for scheduled install".
+- **Still reported as issues:**
+  - an install that failed
+  - an install that was missed, with the date it was due
+  - a patch that failed
+  - a node with no install schedule
 
-If all four hold, the missing patches are "waiting", and the next scheduled time (Fri 18 Dec 04:00 UTC) is shown as the install date. If any one fails, the server is reported as a problem: a missed install, a failed install, a failed patch, or no install schedule.
+**Two bugs in my earlier releases, now fixed**
+- **"Patched in last 35 days" (14.5):** it showed nodes that reboot after patching as "none on record". Patch Manager doesn't keep their install time once the next scan runs, and all your policies use RebootIfNeeded. The install time now comes from the node's install association instead.
+- **"Why" line (14.6):** it read the wrong field, so it always said that no patch association targets the node.
 
-**Why that's enough**
-- Patch Manager only lists a patch as Missing once the baseline has approved it.
-- An install run installs every approved missing patch, and marks any it can't install as Failed.
-- So a patch that is still Missing after an on-time, successful install, with nothing Failed, was approved after that install. It isn't waiting for approval. It's already approved and waiting for the next install.
+**Step 1: reader role (do this first)**
+In `cloudformation/Managment/us-east-1/ops-monitor-reader-stackset/`, the `PatchCompliance` statement's actions should be:
 
-**What it can't catch**
-It can't catch a patch that every install skips without marking it Failed. That shouldn't happen within one patch policy. It could happen if a server is covered by two policies with different baselines, and then the patch would show as waiting every week.
+`ssm:DescribeInstanceInformation, ssm:DescribeInstancePatchStates, ec2:DescribeInstances, ssm:DescribeInstanceAssociationsStatus, ssm:DescribeAssociation, ssm:ListCommandInvocations`
 
-I can add a safeguard: remember which patches each server was waiting for, and report any that are still missing after that install. It needs one more read permission (`ssm:DescribeInstancePatches`), so it's best added before you update the reader role. Should I add it to 14.7?
+- `ssm:DescribeAssociation` is the only new action. The other two came with 14.6, in case you haven't added them yet.
+- Run the "CloudFormation Stack using S3 as required" pipeline for that folder in the management account.
+- If the Lambda runs before this is in place, it still works. It adds a note and reports missing patches the way it did before.
+
+**Step 2: Lambda**
+- Replace everything in `cloudformation/production/security-Infra/us-east-1/ops-monitor/lambda/` with the `lambda` folder from the zip (extract it inside `ops-monitor/`).
+- Only `checks/patch_compliance.py` really changes. The other files just get the new version number, so replace them all.
+- `settings.json` only adds three optional settings with defaults. If you've edited yours since 14.6, keep your version.
+- Run the same pipeline for the `ops-monitor` folder, account `Infrastructure-PRD-SecurityInfra`, region `us-east-1`, with your usual stack name.
+
+All 7 test suites pass from a fresh unzip, including new tests for the waiting logic. I also checked the new API calls against the real SSM API definitions using sev-02's actual data. It hasn't run against your accounts yet, so the first real report is the real test.
