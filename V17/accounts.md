@@ -9,42 +9,49 @@ IMS
 390403857119
 Root
 Management account
+-
 Active
 AWSRootAccount@TescoIMS.Com
 Backup_Services
 117837574201
 Root/Infrastructure
 Delegated admin: backup
+-
 Active
 backup_services.prd.01@tescoims.com
 Network_Services
 584477831165
 Root/Infrastructure
 Delegated admin: fms
+-
 Active
 ims-devops-services@tescoims.com
 Security_Infra
 119810927880
 Root/Infrastructure
 Delegated admin: fms
+-
 Active
 security_infra.prd.01@tescoims.com
 Shared_Services
 356666487118
 Root/Infrastructure
 Delegated admin: backup, license-manager-linux-subscriptions, license-manager
+-
 Active
 ims-shared-services@tescoims.com
 Core Audit
 084828582217
 Root/Security
 Delegated admin: access-analyzer, cloudtrail, guardduty, inspector2, member.org.stacksets.cloudformation, notifications, resource-explorer-2, securityhub, ssm-quicksetup, ssm
+-
 Active
 ims-core-audit@tescoims.com
 Core Log Archive
 816069122659
 Root/Security
 Delegated admin: iam
+-
 Active
 ims-core-log-archive@tescoims.com
 Directory_Services
