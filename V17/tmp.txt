@@ -1,0 +1,91 @@
+1) Obtain security approval for root and intermediate certificate renewal (approval from Nick Pattinson, Stephen Coia, Jack Richardson)
+ 
+2) Generate root and intermediate certificates
+ 
+3) Deploy these to IMS trust store
+ 
+Kunal Shrivastava changed the group name to tesco cert creation.
+
+ 
+4) Share root and intermediate with Chris Taggart who will share it with proofID
+ 
+Chandra, Ashutosh (Tesco IMS) removed Nitin Arjun Sharma from the chat.
+
+ 
+5) Obtain confirmation from proofID that they have implemented it
+ 
+6) Generate client certificates and share with Tapaswini Beura, Radu, Christ T and Christian Welsh
+ 
+blaine
+ 
+Kunal Shrivastava added Nitin Arjun Sharma to the chat.
+
+ 
+Kunal Shrivastava
+blaine
+proofidspoc
+ 
+check nitins mail for client cert generation command and stackname
+ 
+ 
+ 
+ 
+ 
+Hey Chandra, Ashutosh (Tesco IMS)
+ 
+who will share csr file to issue cert
+ 
+ram sharing only int cert
+ 
+client also only inst
+ 
+CR raised: CHG0035999
+ 
+openssl req -out client_csr1.pem -new -newkey rsa:2048 -noenc -keyout client_private-key1.pem -subj \/DC=com\/DC=ppetescoinsurance\/OU=ppe\/CN=security-test
+ 
+Nitin Arjun Sharma
+openssl req -out client_csr1.pem -new -newkey rsa:2048 -noenc -keyout client_private-key1.pem -subj \/DC=com\/DC=ppetescoinsurance\/OU=ppe\/CN=security-test
+command to generate cliet.csr
+
+
+
+
+
+Yesterday 11:25 AM Meeting ended: 1h 24m 52s testtescoinsurance.com certificate renewal - expires 31/12Thursday, December 17, 2026 10:00 AM - 10:30 AMView recap1ContentTranscript1h 20m 54sExpires in 119 days
+
+ 
+yes this is from dev AD
+ 
+Abhishek Uttam Kasurde
+yes this is from dev AD
+Can you get someone to investigate that one too.  And also check if alerts are being raised for it being due to expire
+ 
+let me check
+ 
+Service Request raised: RITM0020620
+ 
+Just to summarize actions for updating root and subordinate certificates:
+Zensar:
+ 
+1) Obtain security approval for root and intermediate certificate renewal . The root cert should have a life of 25 years (approval from Nick Pattinson, Stephen Coia, Jack Richardson) - Kunal/Nitin/Raju
+
+2) Generate root and intermediate certificates - Nitin/Kunal
+
+3) Deploy these to IMS trust store - Nitin/Kunal
+
+4) Share root and intermediate with Chris Taggart  - Nitin/Kunal
+ 
+5) Chris T to share the certificate details with ProofID and agree co-ordinate deployment to the trust store- Chris
+
+6) Generate client certificates and share with Tapaswini Beura, Radu, Chris and Christian Welsh
+ 
+Additional Task
+ 
+An expediated change is required to generate certificate and deployment to the trust store. Taggart, Christopher (Tesco IMS) , you will need to co-ordinate and secure expedited change approval. The change should scheduled for 22/12.
+ 
+ 
+ 
+ 
+Additionally, for Everyone information, we require the csr.csr file for client certificate generation, along with the test_client.key and test_client_full_chain.pem files for testing. These files must be available before the 22/12 change window; otherwise, the implementation cannot be fully completed.
+ 
+ 
