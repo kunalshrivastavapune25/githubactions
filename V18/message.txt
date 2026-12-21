@@ -1,0 +1,288 @@
+Hello Kunal
+ 
+hi Kunal, im getting message from proof id about a cert warning they are getting but i think its not required but wanted to clarify
+ 
+heres the email trail
+ 
+ 	
+Some people who received this message don't often get email from
+
+support@proofid.com. 
+Learn why this is important
+	 
+Potential Phishing Alert:This email has been sent from outside of Tesco IMS.
+Please check the sender and message details before clicking any links or attachments. If you think this email is suspicious, please report it using the "Report Message" button on Outlook. For more guidance,
+ search "Phishing" in Click + Connect.
+Hi Ryan,
+
+This is getting quite urgent now to get a definite this is or isn't used confirmation from your side. Is this something you can please ask your teams to check urgently if the below certificate is used?
+
+Karan has told me you're on leave after Friday so best to get this confirmed now before you finish for the year. 
+Subject: 
+CN = testtescoinsurance.com Issuing CA 01 (Test Only) 
+
+OU = Test
+
+O = Tesco Personal Finance Limited
+
+C = GB
+
+Issuer:
+
+CN = testtescoinsurance.com Root CA 01 (Test Only) 
+
+OU = Test
+
+O = Tesco Personal Finance Limited
+
+C = GB
+
+Serial Number: 00c61e92882139ff8ef0448a385f511ae9
+
+End Date: 31/12/26
+
+Kind regards,
+
+Blaine
+----- Blaine Howarth : Blaine.Howarth@proofid.com On Dec 14, 2026 09:04:41 +0000 ----- 
+
+Hi Ryan, 
+
+Just checking in on this one, did your application teams find any remnants of this CA that we need to worry about? 
+
+We cannot see this being used on our side by any Clients in the lower environments but we should have your teams verify just to be sure.
+
+Kind regards,
+
+Blaine
+
+----- Blaine Howarth : Blaine.Howarth@proofid.com On Dec 1, 2026 12:50:27 +0000 ----- 
+
+Hi Ryan, 
+
+I've checked our logs and cannot see any clients that have expiring certificates using that intermediate CA. 
+
+To me it sounds like nothing uses this certificate anymore, however please have your team review the client certificates to ensure nothing uses this just in case. 
+
+Please let me know if you have anymore questions. 
+
+Kind regards,
+
+Blaine
+
+----- Blaine Howarth : Blaine.Howarth@proofid.com On Dec 1, 2026 12:17:22 +0000 ----- 
+
+Hi Ryan, 
+
+Just checking on this one for you, the issuing CA intermediate cert appears to have been imported around 7-8 months ago across all environments for trust for the test clients. 
+
+I guess the quick ask here is the certificate in question still linked to any Clients for the DEV, SIT, and PPE environments?
+
+I am just seeing if the team remembers which clients this is linked to. 
+
+Kind regards,
+
+Blaine
+
+
+	
+Blaine Howarth
+IAM Consultant
+
+ 	
++44 330 808 0598
+	
+
+ 	
++44 330 808 7832 x2334
+
+ 
+	
+Blaine.Howarth@ProofID.com
+
+ProofID.com
+
+
+	
+ 
+
+
+	
+	
+	
+
+This email is confidential and may contain privileged material. If you are not the intended recipient then you must not copy it, forward it, use it for any purpose, or disclose it to another person. Instead please return
+ it to the sender immediately. Please then delete your copy from your system. Please also note that the author of this email cannot conclude any contract on behalf of ProofID Ltd by email. Company Registered in England No.6‌711962. VAT Reg No.9‌98267641 Registered
+ Office Address: 8 Exchange Quay, Manchester M5 3EJ UK.
+
+
+From: Thomson, Ryan (Tesco IMS) <ryan.z.thomson@tescoinsurance.com> 
+Sent: Friday, November 27, 2026 11:35 AM 
+To: Taggart, Christopher (Tesco IMS) <Chris.Taggart@tescoinsurance.com>; Blaine Howarth <Blaine.Howarth@proofid.com> 
+Cc: Morgan, Helen (Tesco IMS) <helen.morgan@tescoinsurance.com>; Corcoran, Alan (Tesco IMS) <Alan.Corcoran@tescoinsurance.com> 
+Subject: Re: [Request ID :^^^RE-593181^^^] : Certificate Renewal - DEV/SIT/PPE - testtescoinsurance.com Issuing CA 02.crt (31/12/26)
+ 
+WARNING: This email originated outside of ProofID. DO NOT CLICK on links or open attachments unless you recognise the sender and know the content is safe.
+
+ 
+@Blaine Howarth can you have a look at Chris's questions below and let me know your thoughts? 
+
+Cheers
+
+R
+
+
+From: Taggart, Christopher (Tesco IMS) <Chris.Taggart@tescoinsurance.com> 
+Sent: Wednesday, November 25, 2026 12:41 PM 
+To: Thomson, Ryan (Tesco IMS) <ryan.z.thomson@tescoinsurance.com> 
+Cc: Morgan, Helen (Tesco IMS) <helen.morgan@tescoinsurance.com>; Corcoran, Alan (Tesco IMS) <Alan.Corcoran@tescoinsurance.com> 
+Subject: Re: [Request ID :^^^RE-593181^^^] : Certificate Renewal - DEV/SIT/PPE - testtescoinsurance.com Issuing CA 02.crt (31/12/26)
+Hi Ryan,
+
+On reflection from my previous reply, I may have been referring to a different certificate.
+
+The CloudFront/ACM certificate I mentioned is Amazon-managed and will auto-renew. However, ProofID are specifically referring to the trusted CA certificate "testtescoinsurance.com Issuing CA 02", which they currently have in DEV/SIT/PPE and which expires on 31/12/26.
+
+So I don't think we should say there is nothing for ProofID to do just yet. We need to confirm whether that trusted CA is still required following the move to the AWS/CloudFront certificate. If it was only required for the previous certificate chain, it may need to be removed rather than renewed; if anything, still relies on it, we'll need to address that before it expires.
+
+Can you clarify that with ProofID?
+
+Cheers 
+
+Chris
+ 
+Sent from Outlook for Mac
+
+
+From: Thomson, Ryan (Tesco IMS) <ryan.z.thomson@tescoinsurance.com> 
+Date: Wednesday, 25 November 2026 at 11:47 
+To: Taggart, Christopher (Tesco IMS) <Chris.Taggart@tescoinsurance.com> 
+Cc: Morgan, Helen (Tesco IMS) <helen.morgan@tescoinsurance.com>; Corcoran, Alan (Tesco IMS) <Alan.Corcoran@tescoinsurance.com> 
+Subject: Re: [Request ID :^^^RE-593181^^^] : Certificate Renewal - DEV/SIT/PPE - testtescoinsurance.com Issuing CA 02.crt (31/12/26) 
+
+Thanks Chris, 
+
+So from a ProodID point of view there should be nothing to be done? 
+
+Thanks 
+
+R 
+
+
+From: Taggart, Christopher (Tesco IMS) <Chris.Taggart@tescoinsurance.com> 
+Sent: 25 November 2026 10:26 AM 
+To: Thomson, Ryan (Tesco IMS) <ryan.z.thomson@tescoinsurance.com> 
+Cc: Morgan, Helen (Tesco IMS) <helen.morgan@tescoinsurance.com>; Corcoran, Alan (Tesco IMS) <Alan.Corcoran@tescoinsurance.com> 
+Subject: Re: [Request ID :^^^RE-593181^^^] : Certificate Renewal - DEV/SIT/PPE - testtescoinsurance.com Issuing CA 02.crt (31/12/26)
+ 
+
+Hi Ryan
+
+Yes this was issues by Amazon Certificate Authority in September via the CloudFront implementation. 
+
+The certs are auto-managed and will auto renew via Amazon CM. The current live cert is valid until April 3rd
+
+Hope this helps 
+
+Kind regards
+
+Chris
+
+ 
+Sent from Outlook for Mac
+
+
+From: Thomson, Ryan (Tesco IMS) <ryan.z.thomson@tescoinsurance.com> 
+Date: Wednesday, 25 November 2026 at 09:11 
+To: Taggart, Christopher (Tesco IMS) <Chris.Taggart@tescoinsurance.com> 
+Cc: Morgan, Helen (Tesco IMS) <helen.morgan@tescoinsurance.com>; Corcoran, Alan (Tesco IMS) <Alan.Corcoran@tescoinsurance.com> 
+Subject: Fw: [Request ID :^^^RE-593181^^^] : Certificate Renewal - DEV/SIT/PPE - testtescoinsurance.com Issuing CA 02.crt (31/12/26) 
+
+@Taggart, Christopher (Tesco IMS) - is the below cert one that we issue? 
+
+If yes can you advise on the renewal? 
+
+Cheers
+
+R
+
+
+From: Support <support@proofid.com> 
+Sent: Wednesday, November 25, 2026 9:06 AM 
+To: Thomson, Ryan (Tesco IMS) <ryan.z.thomson@tescoinsurance.com> 
+Subject: Re: [Request ID :^^^RE-593181^^^] : Certificate Renewal - DEV/SIT/PPE - testtescoinsurance.com Issuing CA 02.crt (31/12/26)
+Potential Phishing Alert:This email has been sent from outside of Tesco IMS.
+Please check the sender and message details before clicking any links or attachments. If you think this email is suspicious, please report it using the "Report Message" button on Outlook. For more guidance,
+ search "Phishing" in Click + Connect.
+Hi Ryan, 
+
+As mentioned on the last service review the trusted CA "testtescoinsurance.com Issuing CA 02"expires on the 31/12/26 for DEV, SIT, and PPE. 
+
+Has there been any movement for getting this renewed?
+
+We are cautious as we're slowly creeping up to Change Freeze periods of December and ideally would like to get this done before people start going on leave for year end. 
+
+Please let me know if you have any questions. 
+
+Kind regards,
+
+Blaine
+
+
+
+
+Tesco Personal Finance Ltd is authorised and regulated by the Financial Conduct Authority
+
+Registered Office: 2 South Gyle Crescent, Edinburgh, EH12 9FQ with registered number: SC173199 - Scotland 
+
+Tesco Underwriting Ltd is authorised by the Prudential Regulation Authority and regulated by the Financial Conduct Authority and the Prudential Regulation Authority. 
+
+Registered Office: Tesco Underwriting Ltd. The Omnibus Building, Lesbourne Road, Reigate, Surrey, RH2 7LD with registered number 6967289 - England. 
+
+This e-mail together with any attachments are intended for the addressee only and may be private and confidential. If you are not the intended recipient, you must not open any attachments, or copy, disclose, distribute, retain or use this email, including any attachments, in any way whatsoever; please return it to us immediately using the reply facility on e-mail. 
+
+Whilst all reasonable care has been taken to avoid the transmission of viruses, it is the responsibility of the recipient to ensure the onward transmission, opening or use of this message and any attachments will not adversely affect its systems or data. No responsibility is accepted by Tesco Personal Finance Ltd or Tesco Underwriting Ltd in this regard and the recipient should carry out such virus and other checks as it considers appropriate. Consider the environment and think before you print this email.
+ 
+ 
+ 
+ 
+How to protect against phishing attacks - Microsoft Defender for Endpoint | Microsoft Learn
+Learn how phishing attacks work, how they deliver malware to your devices, and what steps you can take to protect yourself.
+ 
+Could you check if testtescoinsurance.com root and intermediate cert is due to expire
+ 
+Chandra, Ashutosh (Tesco IMS) added Kallappa Kutakole, Raju (Tesco IMS) to the chat.
+
+ 
+issuing CA 01 and 02
+ 
+and is there a testtescoinsurance cert expiring in 16 days from now
+ 
+or thereabouts
+ 
+or are these related to old authority via tesco bank
+ 
+Chandra, Ashutosh (Tesco IMS) added Shrivastava, Kunal (Tesco IMS) to the chat and shared all chat history.
+
+ 
+Taggart, Christopher (Tesco IMS) - Kunal is currently implementing a change, he will respond after that
+ 
+Kallappa Kutakole, Raju (Tesco IMS) - This is for your awareness as well as the certificate may need a renewal next week
+ 
+Chandra, Ashutosh (Tesco IMS) changed the group name to testtescoinsurance.com - Cert renewal.
+
+ 
+Chandra, Ashutosh (Tesco IMS) added Kumar, Krishna (Tesco IMS) to the chat and shared all chat history.
+
+ 
+ 
+Yes there is one cert in test expiring soon
+ 
+i just check report today
+ 
+since this is test env we can renew without change, but point is Ongoing changefreeze
+ 
+Kallappa Kutakole, Raju (Tesco IMS) can confirm on this
+ 
+Chandra, Ashutosh (Tesco IMS) Please raise request and also provide the  certificate file so that we will get this done, as this is test environment.  
+ 
