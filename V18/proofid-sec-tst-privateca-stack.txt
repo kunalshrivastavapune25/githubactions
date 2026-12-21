@@ -1,0 +1,125 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  ROOT CA and an ISSUING CA in for proofId sign mTLS certs,
+  - Root CN: testtescoinsurance.com Root CA 01 
+  - Issuing CN: testtescoinsurance.com Issuing CA 01 
+
+Parameters:
+  Environment:
+    Type: String
+    Default: tst
+  Project:
+    Type: String
+    Default: proofid
+
+Resources:
+
+  RootCA:
+    Type: AWS::ACMPCA::CertificateAuthority
+    Properties:
+      Type: ROOT
+      UsageMode: GENERAL_PURPOSE
+      KeyAlgorithm: RSA_2048
+      SigningAlgorithm: SHA256WITHRSA
+      Subject:
+        Country: GB
+        Organization: "Tesco Personal Finance Limited"
+        OrganizationalUnit: "Test"
+        CommonName: "testtescoinsurance.com Root CA 01 (Test Only)"
+      RevocationConfiguration:
+        CrlConfiguration:
+          Enabled: false
+        OcspConfiguration:
+          Enabled: false
+      Tags:
+        - Key: Name
+          Value: !Sub "${Project}-${Environment}-sec-Root-CA"
+        - Key: Environment
+          Value: !Ref Environment
+
+  RootCACertificate:
+    Type: AWS::ACMPCA::Certificate
+    Properties:
+      CertificateAuthorityArn: !Ref RootCA
+      CertificateSigningRequest: !GetAtt RootCA.CertificateSigningRequest
+      SigningAlgorithm: SHA256WITHRSA
+      TemplateArn: !Sub "arn:${AWS::Partition}:acm-pca:::template/RootCACertificate/V1"
+      Validity:
+        Type: DAYS
+        Value: 365
+
+  RootCAActivation:
+    Type: AWS::ACMPCA::CertificateAuthorityActivation
+    Properties:
+      CertificateAuthorityArn: !Ref RootCA
+      Certificate: !GetAtt RootCACertificate.Certificate
+      Status: ACTIVE
+
+
+  IssuingCA:
+    Type: AWS::ACMPCA::CertificateAuthority
+    Properties:
+      Type: SUBORDINATE
+      UsageMode: GENERAL_PURPOSE
+      KeyAlgorithm: RSA_2048
+      SigningAlgorithm: SHA256WITHRSA
+      Subject:
+        Country: GB
+        Organization: "Tesco Personal Finance Limited"
+        OrganizationalUnit: "Test"
+        CommonName: "testtescoinsurance.com Issuing CA 01 (Test Only)"
+      RevocationConfiguration:
+        CrlConfiguration:
+          Enabled: false
+        OcspConfiguration:
+          Enabled: false
+      Tags:
+        - Key: Name
+          Value: !Sub "${Project}-${Environment}-sec-Issuing-CA"
+        - Key: Environment
+          Value: !Ref Environment
+
+ 
+  IssuingCACertificate:
+    Type: AWS::ACMPCA::Certificate
+    Properties:
+      CertificateAuthorityArn: !Ref RootCA                
+      CertificateSigningRequest: !GetAtt IssuingCA.CertificateSigningRequest  
+      SigningAlgorithm: SHA256WITHRSA
+      TemplateArn: !Sub "arn:${AWS::Partition}:acm-pca:::template/SubordinateCACertificate_PathLen0/V1"
+      Validity:
+        Type: DAYS
+        Value: 364
+    DependsOn:
+      - RootCAActivation   
+
+
+  IssuingCAActivation:
+    Type: AWS::ACMPCA::CertificateAuthorityActivation
+    Properties:
+      CertificateAuthorityArn: !Ref IssuingCA
+      Certificate: !GetAtt IssuingCACertificate.Certificate
+      CertificateChain: !GetAtt RootCACertificate.Certificate
+      Status: ACTIVE
+
+
+  IssuingCAPermissionForACM:
+    Type: AWS::ACMPCA::Permission
+    Properties:
+      CertificateAuthorityArn: !Ref IssuingCA
+      Principal: "acm.amazonaws.com"
+      Actions:
+        - IssueCertificate
+        - GetCertificate
+        - ListPermissions
+      SourceAccount: !Ref AWS::AccountId
+    DependsOn:
+      - IssuingCAActivation
+
+Outputs:
+  RootCAArn:
+    Description: ARN of the Root Private CA
+    Value: !Ref RootCA
+  IssuingCAArn:
+    Description: ARN of the Issuing (Subordinate) Private CA
+    Value: !Ref IssuingCA
